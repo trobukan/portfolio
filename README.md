@@ -1,6 +1,6 @@
 # portfolio
 
-Portafolio personal de João Vitor (Trobukan), generado con Go y desplegado como sitio estático en Cloudflare Workers.
+Portafolio personal de João Vitor (Trobukan), generado con Go y desplegado como sitio estático en Cloudflare Pages.
 
 ## Correr local
 
@@ -18,13 +18,13 @@ go run . -out public/index.html
 
 El HTML generado queda en `public/index.html`.
 
-## Cloudflare Workers Builds
+## Cloudflare Pages
 
 Configuración del proyecto:
 
+- Production branch: `main`
+- Framework preset: `None`
 - Build command: `go run . -out public/index.html`
-- Deploy command: `npx wrangler deploy`
+- Build output directory: `public`
 - Root directory: `/`
 - Build variable: `GO_VERSION=1.27.3`
-
-El directorio de assets (`./public`) está configurado en `wrangler.jsonc`.
