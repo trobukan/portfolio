@@ -1,11 +1,14 @@
 package main
 
 import (
+	"bytes"
 	"embed"
+	"flag"
 	"fmt"
 	"html/template"
 	"net/http"
 	"os"
+	"path/filepath"
 )
 
 type Project struct {
@@ -26,6 +29,9 @@ type Portfolio struct {
 var files embed.FS
 
 func main() {
+	out := flag.String("out", "", "write the rendered HTML to this file and exit")
+	flag.Parse()
+
 	data := Portfolio{
 		Name:    "Joao Vitor | Trobukan",
 		Tagline: "Desarrollador Backend Golang",
@@ -41,6 +47,14 @@ func main() {
 	}
 
 	tmpl := template.Must(template.ParseFS(files, "templates/index.html"))
+
+	if *out != "" {
+		if err := writePage(*out, tmpl, data); err != nil {
+			fmt.Fprintf(os.Stderr, "Error: %v\n", err)
+			os.Exit(1)
+		}
+		return
+	}
 
 	mux := http.NewServeMux()
 
@@ -62,4 +76,18 @@ func main() {
 	if err := http.ListenAndServe(":"+port, mux); err != nil {
 		fmt.Printf("Error: %v\n", err)
 	}
+}
+
+func writePage(path string, tmpl *template.Template, data Portfolio) error {
+	var buf bytes.Buffer
+	if err := tmpl.Execute(&buf, data); err != nil {
+		return fmt.Errorf("render template: %w", err)
+	}
+	if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
+		return fmt.Errorf("create output directory: %w", err)
+	}
+	if err := os.WriteFile(path, buf.Bytes(), 0o644); err != nil {
+		return fmt.Errorf("write output file: %w", err)
+	}
+	return nil
 }
