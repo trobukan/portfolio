@@ -32,11 +32,15 @@ type Contact struct {
 }
 
 type Skill struct {
-	Name string
-	Col  int
-	Row  int
-	Cols int
-	Rows int
+	Name    string
+	Title   string
+	Kicker  string
+	Bullets []string
+	Note    string
+	Col     int
+	Row     int
+	Cols    int
+	Rows    int
 }
 
 type Cell struct{}
@@ -84,14 +88,70 @@ func main() {
 		GitHub:       "github.com/trobukan",
 		GitHubURL:    "https://github.com/trobukan",
 		Skills: []Skill{
-			{Name: "golang", Col: 5, Row: 3, Cols: 3, Rows: 3},
-			{Name: "linux", Col: 1, Row: 2, Cols: 2, Rows: 2},
-			{Name: "docker", Col: 8, Row: 4, Cols: 3, Rows: 2},
-			{Name: "html5", Col: 10, Row: 1, Cols: 2, Rows: 1},
-			{Name: "lua", Col: 2, Row: 5, Cols: 2, Rows: 1},
-			{Name: "nvim", Col: 3, Row: 2, Cols: 1, Rows: 2},
-			{Name: "postgres", Col: 11, Row: 5, Cols: 2, Rows: 2},
-			{Name: "git", Col: 10, Row: 2, Cols: 2, Rows: 1},
+			{
+				Name:    "golang",
+				Title:   "Go",
+				Kicker:  "// lenguaje",
+				Bullets: []string{"Backend y servicios", "Herramientas CLI", "Proyecto: docv"},
+				Note:    "Mi lenguaje principal.",
+				Col:     5, Row: 3, Cols: 3, Rows: 3,
+			},
+			{
+				Name:    "linux",
+				Title:   "Linux",
+				Kicker:  "// sistema",
+				Bullets: []string{"Uso diario", "Distro: Void Linux"},
+				Note:    "Donde trabajo todos los días.",
+				Col:     1, Row: 2, Cols: 2, Rows: 2,
+			},
+			{
+				Name:    "docker",
+				Title:   "Docker",
+				Kicker:  "// herramienta",
+				Bullets: []string{"Empaquetar aplicaciones", "Entornos reproducibles"},
+				Note:    "El mismo entorno en cada máquina.",
+				Col:     8, Row: 4, Cols: 3, Rows: 2,
+			},
+			{
+				Name:    "html5",
+				Title:   "HTML5",
+				Kicker:  "// web",
+				Bullets: []string{"Estructura de páginas", "Templates de este sitio"},
+				Note:    "La base de la web.",
+				Col:     10, Row: 1, Cols: 2, Rows: 1,
+			},
+			{
+				Name:    "lua",
+				Title:   "Lua",
+				Kicker:  "// lenguaje",
+				Bullets: []string{"Scripts y configuración"},
+				Note:    "Pequeño y fácil de integrar.",
+				Col:     2, Row: 5, Cols: 2, Rows: 1,
+			},
+			{
+				Name:    "nvim",
+				Title:   "Neovim",
+				Kicker:  "// editor",
+				Bullets: []string{"Uso diario", "Se configura con Lua"},
+				Note:    "Todo desde el teclado.",
+				Col:     3, Row: 2, Cols: 1, Rows: 2,
+			},
+			{
+				Name:    "postgres",
+				Title:   "PostgreSQL",
+				Kicker:  "// base de datos",
+				Bullets: []string{"Datos relacionales", "Consultas SQL"},
+				Note:    "Para guardar lo importante.",
+				Col:     11, Row: 5, Cols: 2, Rows: 2,
+			},
+			{
+				Name:    "git",
+				Title:   "Git",
+				Kicker:  "// herramienta",
+				Bullets: []string{"Control de versiones", "Historial de cambios"},
+				Note:    "Siempre se puede volver atrás.",
+				Col:     10, Row: 2, Cols: 2, Rows: 1,
+			},
 		},
 		Cells: make([]Cell, 12*6),
 		Goal:  "Busco una oportunidad profesional en Chile. Quiero establecerme en el país, por lo que mi intención es de largo plazo. Estoy abierto a trabajo remoto o reubicación.",

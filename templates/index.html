@@ -345,6 +345,73 @@
 			border-color: rgba(214, 118, 118, 0.8);
 		}
 
+		.skill-tooltip {
+			position: fixed;
+			top: 0;
+			left: 0;
+			z-index: 50;
+			display: flex;
+			flex-direction: column;
+			width: 360px;
+			max-width: calc(100vw - 16px);
+			min-height: 214px;
+			padding: 11px 13px 19px;
+			background: var(--bg);
+			border: 1px solid var(--accent);
+			color: var(--text);
+			pointer-events: none;
+		}
+
+		.skill-tooltip[hidden] {
+			display: none;
+		}
+
+		.tooltip-kicker {
+			margin: 0;
+			font-size: 12px;
+			line-height: 14px;
+			color: var(--accent);
+		}
+
+		.tooltip-title {
+			margin: 6px 0 0;
+			font-size: 22px;
+			font-weight: 400;
+			line-height: 26px;
+			color: var(--text);
+		}
+
+		.tooltip-divider {
+			height: 1.5px;
+			margin: 14px 0 0;
+			background: var(--line);
+		}
+
+		.tooltip-list {
+			display: flex;
+			flex-direction: column;
+			gap: 8px;
+			margin: 16.5px 0 16px;
+			padding: 0 14px;
+			list-style: none;
+			font-size: 13px;
+			line-height: 16px;
+			color: var(--text);
+		}
+
+		.tooltip-list li::before {
+			content: "> ";
+			color: var(--accent);
+		}
+
+		.tooltip-note {
+			margin: auto 0 0;
+			font-size: 12px;
+			font-style: italic;
+			line-height: 14px;
+			color: var(--muted);
+		}
+
 		.skill.is-dragging {
 			position: fixed;
 			z-index: 20;
@@ -673,11 +740,24 @@
 					</div>
 					<div class="inventory-items" role="list" aria-label="Habilidades">
 						{{- range .Skills }}
-						<div class="skill skill--{{ .Name }}" role="listitem" tabindex="0" title="Arrastra para mover · R o clic derecho para rotar" data-skill="{{ .Name }}" data-col="{{ .Col }}" data-row="{{ .Row }}" data-cols="{{ .Cols }}" data-rows="{{ .Rows }}">{{ .Name }}</div>
+						<div class="skill skill--{{ .Name }}" role="listitem" tabindex="0" aria-describedby="tooltip-{{ .Name }}" data-skill="{{ .Name }}" data-col="{{ .Col }}" data-row="{{ .Row }}" data-cols="{{ .Cols }}" data-rows="{{ .Rows }}">{{ .Name }}</div>
 						{{- end }}
 					</div>
 				</div>
 			</div>
+			{{- range .Skills }}
+			<div class="skill-tooltip" id="tooltip-{{ .Name }}" role="tooltip" hidden>
+				<p class="tooltip-kicker">{{ .Kicker }}</p>
+				<p class="tooltip-title">{{ .Title }}</p>
+				<div class="tooltip-divider" aria-hidden="true"></div>
+				<ul class="tooltip-list">
+					{{- range .Bullets }}
+					<li>{{ . }}</li>
+					{{- end }}
+				</ul>
+				<p class="tooltip-note">{{ .Note }}</p>
+			</div>
+			{{- end }}
 		</section>
 
 		<hr class="divider">
@@ -742,6 +822,81 @@
 
 			const clamp = (value, min, max) => Math.min(Math.max(value, min), max);
 
+			const tooltips = new Map();
+			for (const el of skills) {
+				const tooltip = document.getElementById(`tooltip-${el.dataset.skill}`);
+				if (tooltip) tooltips.set(el, tooltip);
+			}
+
+			let activeSkill = null;
+			let hoveredSkill = null;
+			let focusedSkill = null;
+			let drag = null;
+
+			const positionActiveTooltip = () => {
+				if (!activeSkill) return;
+				const tooltip = tooltips.get(activeSkill);
+				if (!tooltip || tooltip.hidden) return;
+				const rect = activeSkill.getBoundingClientRect();
+				const width = tooltip.offsetWidth;
+				const height = tooltip.offsetHeight;
+				const vw = document.documentElement.clientWidth;
+				const vh = document.documentElement.clientHeight;
+				const gap = 12;
+				const margin = 8;
+				const right = rect.right + gap;
+				const leftSide = rect.left - gap - width;
+				let left;
+				let top;
+				if (right + width <= vw - margin) {
+					left = right;
+					top = rect.top;
+				} else if (leftSide >= margin) {
+					left = leftSide;
+					top = rect.top;
+				} else {
+					left = rect.left + (rect.width - width) / 2;
+					const below = rect.bottom + gap;
+					const above = rect.top - gap - height;
+					if (below + height <= vh - margin) {
+						top = below;
+					} else if (above >= margin) {
+						top = above;
+					} else {
+						top = rect.top;
+					}
+				}
+				left = clamp(left, margin, Math.max(margin, vw - width - margin));
+				top = clamp(top, margin, Math.max(margin, vh - height - margin));
+				tooltip.style.left = `${Math.round(left)}px`;
+				tooltip.style.top = `${Math.round(top)}px`;
+			};
+
+			const setActiveTooltip = (target) => {
+				const next = target && tooltips.has(target) ? target : null;
+				if (next === activeSkill) {
+					if (next) positionActiveTooltip();
+					return;
+				}
+				if (activeSkill) {
+					const current = tooltips.get(activeSkill);
+					if (current) current.hidden = true;
+				}
+				activeSkill = next;
+				if (activeSkill) {
+					const tooltip = tooltips.get(activeSkill);
+					tooltip.hidden = false;
+					positionActiveTooltip();
+				}
+			};
+
+			const updateTooltip = () => {
+				setActiveTooltip(drag ? null : hoveredSkill || focusedSkill);
+			};
+
+			window.addEventListener('resize', positionActiveTooltip);
+			window.addEventListener('scroll', positionActiveTooltip, true);
+
 			const areaFor = (s) => `${s.row} / ${s.col} / ${s.row + s.rows} / ${s.col + s.cols}`;
 
 			const apply = (el, s) => {
@@ -750,6 +905,7 @@
 				el.dataset.cols = s.cols;
 				el.dataset.rows = s.rows;
 				el.style.gridArea = areaFor(s);
+				if (activeSkill === el) positionActiveTooltip();
 			};
 
 			const overlaps = (a, b) =>
@@ -869,8 +1025,6 @@
 				saveLayout();
 			};
 
-			let drag = null;
-
 			const onMove = (clientX, clientY) => {
 				if (!drag) return;
 				const { el, geo } = drag;
@@ -917,6 +1071,7 @@
 
 			const endDrag = (el, cancelled) => {
 				if (!drag || drag.el !== el) return;
+				const { pointerId, pointerType, lastX, lastY } = drag;
 				const s = state.get(el);
 				let changed = false;
 				if (!cancelled && drag.candidate && drag.candidate.valid) {
@@ -936,9 +1091,15 @@
 				clearHighlight();
 				if (changed) saveLayout();
 				try {
-					el.releasePointerCapture(drag.pointerId);
+					el.releasePointerCapture(pointerId);
 				} catch {}
 				drag = null;
+				if (pointerType !== 'touch') {
+					const under = document.elementFromPoint(lastX, lastY);
+					const target = under && under.closest('.skill');
+					if (target && tooltips.has(target)) hoveredSkill = target;
+				}
+				updateTooltip();
 			};
 
 			window.addEventListener('keydown', (e) => {
@@ -969,6 +1130,27 @@
 			for (const el of skills) {
 				apply(el, state.get(el));
 
+				el.addEventListener('pointerenter', (e) => {
+					if (drag || e.pointerType === 'touch') return;
+					hoveredSkill = el;
+					updateTooltip();
+				});
+
+				el.addEventListener('pointerleave', () => {
+					if (hoveredSkill === el) hoveredSkill = null;
+					updateTooltip();
+				});
+
+				el.addEventListener('focus', () => {
+					focusedSkill = el;
+					updateTooltip();
+				});
+
+				el.addEventListener('blur', () => {
+					if (focusedSkill === el) focusedSkill = null;
+					updateTooltip();
+				});
+
 				el.addEventListener('pointerdown', (e) => {
 					if (drag) return;
 					if (e.pointerType === 'mouse' && e.button !== 0) return;
@@ -978,6 +1160,7 @@
 					drag = {
 						el,
 						pointerId: e.pointerId,
+						pointerType: e.pointerType,
 						geo: geometry(),
 						offsetX: e.clientX - rect.left,
 						offsetY: e.clientY - rect.top,
@@ -987,6 +1170,8 @@
 						lastY: e.clientY,
 						candidate: null,
 					};
+					hoveredSkill = null;
+					updateTooltip();
 					el.setPointerCapture(e.pointerId);
 					el.classList.add('is-dragging');
 					document.body.classList.add('is-dragging');
