@@ -335,6 +335,10 @@
 			outline-offset: 2px;
 		}
 
+		.skill--denied {
+			border-color: rgba(214, 118, 118, 0.8);
+		}
+
 		.skill.is-dragging {
 			position: fixed;
 			z-index: 20;
@@ -663,7 +667,7 @@
 					</div>
 					<div class="inventory-items" role="list" aria-label="Habilidades">
 						{{- range .Skills }}
-						<div class="skill skill--{{ .Name }}" role="listitem" tabindex="0" data-skill="{{ .Name }}" data-col="{{ .Col }}" data-row="{{ .Row }}" data-cols="{{ .Cols }}" data-rows="{{ .Rows }}">{{ .Name }}</div>
+						<div class="skill skill--{{ .Name }}" role="listitem" tabindex="0" title="Arrastra para mover · R o clic derecho para rotar" data-skill="{{ .Name }}" data-col="{{ .Col }}" data-row="{{ .Row }}" data-cols="{{ .Cols }}" data-rows="{{ .Rows }}">{{ .Name }}</div>
 						{{- end }}
 					</div>
 				</div>
@@ -726,6 +730,7 @@
 
 			const cells = Array.from(grid.querySelectorAll('.cell'));
 			const skills = Array.from(grid.querySelectorAll('.skill'));
+			const layer = grid.querySelector('.inventory-items');
 			const state = new Map();
 
 			const clamp = (value, min, max) => Math.min(Math.max(value, min), max);
@@ -735,6 +740,8 @@
 			const apply = (el, s) => {
 				el.dataset.col = s.col;
 				el.dataset.row = s.row;
+				el.dataset.cols = s.cols;
+				el.dataset.rows = s.rows;
 				el.style.gridArea = areaFor(s);
 			};
 
@@ -744,10 +751,9 @@
 				a.row < b.row + b.rows &&
 				a.row + a.rows > b.row;
 
-			const canPlace = (el, col, row) => {
-				const s = state.get(el);
-				if (col < 1 || row < 1 || col + s.cols - 1 > COLS || row + s.rows - 1 > ROWS) return false;
-				const candidate = { col, row, cols: s.cols, rows: s.rows };
+			const canPlace = (el, col, row, cols, rows) => {
+				if (col < 1 || row < 1 || col + cols - 1 > COLS || row + rows - 1 > ROWS) return false;
+				const candidate = { col, row, cols, rows };
 				for (const other of skills) {
 					if (other === el) continue;
 					if (overlaps(candidate, state.get(other))) return false;
@@ -771,8 +777,6 @@
 				}
 			};
 
-			const layer = grid.querySelector('.inventory-items');
-
 			const geometry = () => {
 				const rect = layer.getBoundingClientRect();
 				const cs = getComputedStyle(layer);
@@ -791,20 +795,40 @@
 				};
 			};
 
+			const flashDenied = (el) => {
+				el.classList.add('skill--denied');
+				clearTimeout(el.denyTimer);
+				el.denyTimer = setTimeout(() => el.classList.remove('skill--denied'), 300);
+			};
+
+			const rotateInPlace = (el) => {
+				const s = state.get(el);
+				const cols = s.rows;
+				const rows = s.cols;
+				if (!canPlace(el, s.col, s.row, cols, rows)) {
+					flashDenied(el);
+					return;
+				}
+				s.cols = cols;
+				s.rows = rows;
+				apply(el, s);
+			};
+
 			let drag = null;
 
-			const onMove = (e) => {
+			const onMove = (clientX, clientY) => {
 				if (!drag) return;
-				const { el, geo, offsetX, offsetY } = drag;
-				const s = state.get(el);
-				const left = e.clientX - offsetX;
-				const top = e.clientY - offsetY;
+				const { el, geo } = drag;
+				const left = clientX - drag.offsetX;
+				const top = clientY - drag.offsetY;
 				el.style.left = `${left}px`;
 				el.style.top = `${top}px`;
+				drag.lastX = clientX;
+				drag.lastY = clientY;
 
 				const inside =
-					e.clientX >= geo.rect.left && e.clientX <= geo.rect.right &&
-					e.clientY >= geo.rect.top && e.clientY <= geo.rect.bottom;
+					clientX >= geo.rect.left && clientX <= geo.rect.right &&
+					clientY >= geo.rect.top && clientY <= geo.rect.bottom;
 				if (!inside) {
 					drag.candidate = null;
 					clearHighlight();
@@ -813,12 +837,62 @@
 
 				const stepX = geo.cellW + geo.gap;
 				const stepY = geo.cellH + geo.gap;
-				const col = clamp(Math.round((left - geo.rect.left - geo.padL) / stepX) + 1, 1, COLS - s.cols + 1);
-				const row = clamp(Math.round((top - geo.rect.top - geo.padT) / stepY) + 1, 1, ROWS - s.rows + 1);
-				const valid = canPlace(el, col, row);
-				drag.candidate = { col, row, valid };
-				highlight(col, row, s.cols, s.rows, valid);
+				const col = clamp(Math.round((left - geo.rect.left - geo.padL) / stepX) + 1, 1, COLS - drag.cols + 1);
+				const row = clamp(Math.round((top - geo.rect.top - geo.padT) / stepY) + 1, 1, ROWS - drag.rows + 1);
+				const valid = canPlace(el, col, row, drag.cols, drag.rows);
+				drag.candidate = { col, row, cols: drag.cols, rows: drag.rows, valid };
+				highlight(col, row, drag.cols, drag.rows, valid);
 			};
+
+			const rotateDragging = () => {
+				if (!drag) return;
+				const { el, geo } = drag;
+				const cols = drag.rows;
+				const rows = drag.cols;
+				drag.cols = cols;
+				drag.rows = rows;
+				const width = cols * geo.cellW + (cols - 1) * geo.gap;
+				const height = rows * geo.cellH + (rows - 1) * geo.gap;
+				el.style.width = `${width}px`;
+				el.style.height = `${height}px`;
+				drag.offsetX = Math.min(drag.offsetX, width - 1);
+				drag.offsetY = Math.min(drag.offsetY, height - 1);
+				if (drag.lastX != null) onMove(drag.lastX, drag.lastY);
+			};
+
+			const endDrag = (el, cancelled) => {
+				if (!drag || drag.el !== el) return;
+				const s = state.get(el);
+				if (!cancelled && drag.candidate && drag.candidate.valid) {
+					s.col = drag.candidate.col;
+					s.row = drag.candidate.row;
+					s.cols = drag.candidate.cols;
+					s.rows = drag.candidate.rows;
+				}
+				el.classList.remove('is-dragging');
+				document.body.classList.remove('is-dragging');
+				el.style.left = '';
+				el.style.top = '';
+				el.style.width = '';
+				el.style.height = '';
+				apply(el, s);
+				clearHighlight();
+				try {
+					el.releasePointerCapture(drag.pointerId);
+				} catch {}
+				drag = null;
+			};
+
+			window.addEventListener('keydown', (e) => {
+				if (!drag) return;
+				if (e.key === 'r' || e.key === 'R') {
+					e.preventDefault();
+					rotateDragging();
+				} else if (e.key === 'Escape') {
+					e.preventDefault();
+					endDrag(drag.el, true);
+				}
+			});
 
 			for (const el of skills) {
 				state.set(el, {
@@ -833,6 +907,7 @@
 					if (drag) return;
 					if (e.pointerType === 'mouse' && e.button !== 0) return;
 					e.preventDefault();
+					const s = state.get(el);
 					const rect = el.getBoundingClientRect();
 					drag = {
 						el,
@@ -840,6 +915,10 @@
 						geo: geometry(),
 						offsetX: e.clientX - rect.left,
 						offsetY: e.clientY - rect.top,
+						cols: s.cols,
+						rows: s.rows,
+						lastX: e.clientX,
+						lastY: e.clientY,
 						candidate: null,
 					};
 					el.setPointerCapture(e.pointerId);
@@ -849,39 +928,31 @@
 					el.style.height = `${rect.height}px`;
 					el.style.left = `${rect.left}px`;
 					el.style.top = `${rect.top}px`;
-					onMove(e);
+					onMove(e.clientX, e.clientY);
 				});
 
 				el.addEventListener('pointermove', (e) => {
 					if (!drag || drag.el !== el) return;
-					onMove(e);
+					onMove(e.clientX, e.clientY);
 				});
 
-				const end = () => {
-					if (!drag || drag.el !== el) return;
-					const s = state.get(el);
-					if (drag.candidate && drag.candidate.valid) {
-						s.col = drag.candidate.col;
-						s.row = drag.candidate.row;
-					}
-					el.classList.remove('is-dragging');
-					document.body.classList.remove('is-dragging');
-					el.style.left = '';
-					el.style.top = '';
-					el.style.width = '';
-					el.style.height = '';
-					apply(el, s);
-					clearHighlight();
-					try {
-						el.releasePointerCapture(drag.pointerId);
-					} catch {}
-					drag = null;
-				};
+				el.addEventListener('pointerup', () => endDrag(el, false));
+				el.addEventListener('pointercancel', () => endDrag(el, true));
 
-				el.addEventListener('pointerup', end);
-				el.addEventListener('pointercancel', end);
+				el.addEventListener('contextmenu', (e) => {
+					e.preventDefault();
+					if (drag) return;
+					rotateInPlace(el);
+				});
 
 				el.addEventListener('keydown', (e) => {
+					if (drag) return;
+					if (e.key === 'r' || e.key === 'R') {
+						if (e.altKey || e.ctrlKey || e.metaKey) return;
+						e.preventDefault();
+						rotateInPlace(el);
+						return;
+					}
 					const moves = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
 					const move = moves[e.key];
 					if (!move || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
@@ -889,7 +960,7 @@
 					const s = state.get(el);
 					const col = s.col + move[0];
 					const row = s.row + move[1];
-					if (canPlace(el, col, row)) {
+					if (canPlace(el, col, row, s.cols, s.rows)) {
 						s.col = col;
 						s.row = row;
 						apply(el, s);
