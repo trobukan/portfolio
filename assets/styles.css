@@ -732,18 +732,6 @@ body.is-modal-open {
 	animation: cursor-blink 1.2s steps(1) infinite;
 }
 
-.terminal-hint {
-	position: absolute;
-	top: 231px;
-	left: 259px;
-	font-size: 14px;
-	line-height: 17px;
-	color: var(--line);
-	pointer-events: none;
-	user-select: none;
-	-webkit-user-select: none;
-}
-
 .mines-window {
 	position: relative;
 	width: 100%;
@@ -982,19 +970,8 @@ body.is-modal-open {
 		padding: 28px 20px 44px;
 	}
 
-	.terminal-hint {
-		top: 238px;
-		left: 239px;
-	}
-
 	.mines-window {
 		min-height: 0;
 		padding: 24px 20px 34px;
-	}
-}
-
-@media (max-width: 380px) {
-	.terminal-hint {
-		display: none;
 	}
 }
