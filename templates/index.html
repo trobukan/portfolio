@@ -284,8 +284,8 @@
 			position: absolute;
 			inset: 0;
 			display: grid;
-			grid-template-columns: repeat(12, 1fr);
-			grid-template-rows: repeat(6, 1fr);
+			grid-template-columns: repeat(12, minmax(0, 1fr));
+			grid-template-rows: repeat(6, minmax(0, 1fr));
 			gap: 0.7895cqw;
 			padding: 2.5cqw 3.0263cqw 3.0263cqw;
 		}
@@ -313,6 +313,12 @@
 			display: flex;
 			align-items: center;
 			justify-content: center;
+			min-width: 0;
+			min-height: 0;
+			padding: 0 4px;
+			overflow: hidden;
+			overflow-wrap: anywhere;
+			text-align: center;
 			background: var(--bg);
 			border: 1px solid var(--line);
 			color: var(--text);
