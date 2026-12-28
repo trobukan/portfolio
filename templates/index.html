@@ -731,6 +731,7 @@
 		(() => {
 			const COLS = 12;
 			const ROWS = 6;
+			const STORAGE_KEY = 'trobukan:portfolio:skills:v2';
 			const grid = document.querySelector('.inventory');
 			if (!grid) return;
 
@@ -756,6 +757,53 @@
 				a.col + a.cols > b.col &&
 				a.row < b.row + b.rows &&
 				a.row + a.rows > b.row;
+
+			const asPlacement = (value) => {
+				if (!value || typeof value !== 'object') return null;
+				const { col, row, cols, rows } = value;
+				if (![col, row, cols, rows].every(Number.isInteger)) return null;
+				if (col < 1 || row < 1 || cols < 1 || rows < 1) return null;
+				if (col + cols - 1 > COLS || row + rows - 1 > ROWS) return null;
+				return { col, row, cols, rows };
+			};
+
+			const loadLayout = () => {
+				let raw;
+				try {
+					raw = localStorage.getItem(STORAGE_KEY);
+				} catch {
+					return null;
+				}
+				if (!raw) return null;
+				let parsed;
+				try {
+					parsed = JSON.parse(raw);
+				} catch {
+					return null;
+				}
+				if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return null;
+				const layout = new Map();
+				const placed = [];
+				for (const el of skills) {
+					const placement = asPlacement(parsed[el.dataset.skill]);
+					if (!placement) return null;
+					if (placed.some((other) => overlaps(placement, other))) return null;
+					placed.push(placement);
+					layout.set(el, placement);
+				}
+				return layout;
+			};
+
+			const saveLayout = () => {
+				const layout = {};
+				for (const el of skills) {
+					const s = state.get(el);
+					layout[el.dataset.skill] = { col: s.col, row: s.row, cols: s.cols, rows: s.rows };
+				}
+				try {
+					localStorage.setItem(STORAGE_KEY, JSON.stringify(layout));
+				} catch {}
+			};
 
 			const canPlace = (el, col, row, cols, rows) => {
 				if (col < 1 || row < 1 || col + cols - 1 > COLS || row + rows - 1 > ROWS) return false;
@@ -818,6 +866,7 @@
 				s.cols = cols;
 				s.rows = rows;
 				apply(el, s);
+				saveLayout();
 			};
 
 			let drag = null;
@@ -869,11 +918,13 @@
 			const endDrag = (el, cancelled) => {
 				if (!drag || drag.el !== el) return;
 				const s = state.get(el);
+				let changed = false;
 				if (!cancelled && drag.candidate && drag.candidate.valid) {
 					s.col = drag.candidate.col;
 					s.row = drag.candidate.row;
 					s.cols = drag.candidate.cols;
 					s.rows = drag.candidate.rows;
+					changed = true;
 				}
 				el.classList.remove('is-dragging');
 				document.body.classList.remove('is-dragging');
@@ -883,6 +934,7 @@
 				el.style.height = '';
 				apply(el, s);
 				clearHighlight();
+				if (changed) saveLayout();
 				try {
 					el.releasePointerCapture(drag.pointerId);
 				} catch {}
@@ -907,6 +959,14 @@
 					cols: parseInt(el.dataset.cols, 10),
 					rows: parseInt(el.dataset.rows, 10),
 				});
+			}
+
+			const savedLayout = loadLayout();
+			if (savedLayout) {
+				for (const [el, placement] of savedLayout) state.set(el, placement);
+			}
+
+			for (const el of skills) {
 				apply(el, state.get(el));
 
 				el.addEventListener('pointerdown', (e) => {
@@ -970,6 +1030,7 @@
 						s.col = col;
 						s.row = row;
 						apply(el, s);
+						saveLayout();
 					}
 				});
 			}
