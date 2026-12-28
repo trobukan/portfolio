@@ -80,7 +80,22 @@ a {
 }
 
 .terminal-trigger {
+	padding: 0;
+	border: 0;
+	background: none;
 	color: var(--accent);
+	font: inherit;
+	line-height: inherit;
+	cursor: pointer;
+}
+
+.terminal-trigger:hover {
+	opacity: 0.75;
+}
+
+.terminal-trigger:focus-visible {
+	outline: 2px solid var(--accent);
+	outline-offset: 4px;
 }
 
 .nav {
@@ -188,7 +203,8 @@ a {
 }
 
 @media (prefers-reduced-motion: reduce) {
-	.cursor {
+	.cursor,
+	.terminal-input::placeholder {
 		animation: none;
 	}
 }
@@ -586,6 +602,281 @@ body.is-dragging {
 	text-align: right;
 }
 
+/* Terminal y buscaminas */
+
+body.is-modal-open {
+	overflow: hidden;
+}
+
+.terminal-dialog,
+.mines-dialog {
+	width: min(760px, calc(100vw - 32px));
+	max-width: none;
+	max-height: calc(100vh - 16px);
+	max-height: calc(100dvh - 16px);
+	margin: auto;
+	padding: 0;
+	overflow-x: hidden;
+	overflow-y: auto;
+	overscroll-behavior: contain;
+	border: 0;
+	background: transparent;
+	color: var(--text);
+}
+
+.terminal-dialog::backdrop,
+.mines-dialog::backdrop {
+	background: rgba(10, 10, 10, 0.68);
+}
+
+.terminal-window {
+	position: relative;
+	display: flex;
+	flex-direction: column;
+	width: 100%;
+	height: 300px;
+	padding: 34px 40px 51px;
+	background: var(--panel);
+	border: 1px solid var(--line);
+	box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+}
+
+.terminal-title {
+	flex: none;
+	margin: 0;
+	font-size: 12px;
+	font-weight: 400;
+	line-height: 14px;
+	color: var(--accent);
+}
+
+.terminal-output {
+	display: flex;
+	flex: 1;
+	flex-direction: column;
+	gap: 9px;
+	min-height: 0;
+	margin-top: 24px;
+	overflow-x: hidden;
+	overflow-y: auto;
+	padding-right: 4px;
+	font-size: 14px;
+	line-height: 17px;
+	color: var(--muted);
+	scrollbar-color: var(--line) transparent;
+	scrollbar-width: thin;
+}
+
+.terminal-line {
+	margin: 0;
+	white-space: pre-wrap;
+	overflow-wrap: anywhere;
+}
+
+.terminal-line--cmd {
+	color: var(--accent);
+}
+
+.terminal-line--help {
+	margin-bottom: 6px;
+}
+
+.terminal-line--command {
+	display: grid;
+	grid-template-columns: 12ch 1fr;
+	column-gap: 0;
+	color: var(--muted);
+}
+
+.terminal-line--error {
+	color: #d67676;
+}
+
+.terminal-form {
+	display: flex;
+	flex: none;
+	align-items: center;
+	margin: 0;
+	font-size: 14px;
+	line-height: 17px;
+}
+
+.terminal-prompt {
+	flex: none;
+	color: var(--accent);
+	white-space: pre;
+}
+
+.terminal-input {
+	flex: 1;
+	min-width: 0;
+	height: 17px;
+	margin: 0;
+	padding: 0;
+	border: 0;
+	outline: 0;
+	background: transparent;
+	color: var(--text);
+	font: inherit;
+	line-height: 17px;
+	caret-color: var(--accent);
+}
+
+.terminal-input:placeholder-shown {
+	caret-color: transparent;
+}
+
+.terminal-input::placeholder {
+	color: var(--accent);
+	opacity: 1;
+	animation: cursor-blink 1.2s steps(1) infinite;
+}
+
+.terminal-hint {
+	position: absolute;
+	top: 231px;
+	left: 259px;
+	font-size: 14px;
+	line-height: 17px;
+	color: var(--line);
+	pointer-events: none;
+	user-select: none;
+	-webkit-user-select: none;
+}
+
+.mines-window {
+	position: relative;
+	width: 100%;
+	min-height: 520px;
+	padding: 28px 40px 42px;
+	background: var(--bg);
+	border: 1px solid var(--line);
+	box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+	color: var(--text);
+}
+
+.mines-header {
+	display: flex;
+	justify-content: space-between;
+	align-items: baseline;
+	gap: 16px;
+}
+
+.mines-title {
+	margin: 0;
+	font-size: 14px;
+	line-height: 17px;
+	color: var(--accent);
+}
+
+.mines-message {
+	margin: 0;
+	font-size: 13px;
+	line-height: 16px;
+	color: var(--muted);
+}
+
+.mines-message--win {
+	color: var(--accent);
+}
+
+.mines-message--lose {
+	color: #d67676;
+}
+
+.mines-body {
+	width: min(286px, 100%);
+	margin: 25px auto 0;
+}
+
+.mines-status {
+	display: flex;
+	justify-content: space-between;
+	font-size: 13px;
+	line-height: 16px;
+	color: var(--text);
+}
+
+.mines-grid {
+	display: grid;
+	grid-template-columns: repeat(9, minmax(0, 1fr));
+	gap: 2px;
+	margin-top: 14px;
+}
+
+.mine-cell {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: 100%;
+	aspect-ratio: 1;
+	padding: 0;
+	background: var(--line);
+	border: 1px solid rgba(118, 131, 214, 0.45);
+	color: var(--accent);
+	font: inherit;
+	font-size: 14px;
+	line-height: 1;
+	cursor: pointer;
+	touch-action: manipulation;
+	user-select: none;
+	-webkit-user-select: none;
+	-webkit-touch-callout: none;
+}
+
+.mine-cell:hover:not(.mine-cell--revealed) {
+	border-color: var(--accent);
+}
+
+.mine-cell:focus-visible {
+	outline: 2px solid var(--accent);
+	outline-offset: 2px;
+}
+
+.mine-cell--revealed {
+	background: var(--panel);
+	cursor: default;
+}
+
+.mine-cell--flagged {
+	color: var(--text);
+}
+
+.mine-cell--mine {
+	color: #d67676;
+}
+
+.mine-cell--boom {
+	background: rgba(214, 118, 118, 0.22);
+	border-color: #d67676;
+}
+
+.mines-actions {
+	display: flex;
+	gap: 24px;
+	margin-top: 24px;
+}
+
+.mines-action {
+	padding: 0;
+	border: 0;
+	background: none;
+	color: var(--text);
+	font: inherit;
+	font-size: 13px;
+	line-height: 16px;
+	cursor: pointer;
+}
+
+.mines-action:hover {
+	color: var(--accent);
+}
+
+.mines-action:focus-visible {
+	outline: 2px solid var(--accent);
+	outline-offset: 4px;
+}
+
 /* Responsive */
 
 @media (max-width: 760px) {
@@ -685,5 +976,25 @@ body.is-dragging {
 	.page {
 		width: calc(100% - 40px);
 		margin-top: 40px;
+	}
+
+	.terminal-window {
+		padding: 28px 20px 44px;
+	}
+
+	.terminal-hint {
+		top: 238px;
+		left: 239px;
+	}
+
+	.mines-window {
+		min-height: 0;
+		padding: 24px 20px 34px;
+	}
+}
+
+@media (max-width: 380px) {
+	.terminal-hint {
+		display: none;
 	}
 }

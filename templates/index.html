@@ -9,6 +9,7 @@
 	<meta name="description" content="{{ .Bio }}">
 	<link rel="stylesheet" href="/assets/styles.css">
 	<script src="/assets/app.js" defer></script>
+	<script src="/assets/terminal.js" defer></script>
 </head>
 
 <body>
@@ -16,7 +17,8 @@
 	<header class="site-header">
 		<a class="brand" href="#">{{ .Brand }}</a>
 		<div class="header-right">
-			<span class="terminal-trigger" aria-hidden="true">&gt;_</span>
+			<button type="button" class="terminal-trigger" aria-label="Abrir terminal" aria-haspopup="dialog"
+				aria-controls="terminal" title="Abrir terminal (Ctrl + `)">&gt;_</button>
 			<nav class="nav" aria-label="Navegación">
 				<a href="#sobre">sobre</a>
 				<a href="#contacto">contacto</a>
@@ -121,6 +123,40 @@
 			<p class="copyright">{{ .Copyright }}</p>
 		</footer>
 	</main>
+
+	<dialog class="terminal-dialog" id="terminal" aria-label="Terminal">
+		<div class="terminal-window">
+			<p class="terminal-title">trobukan@portfolio: ~</p>
+			<div class="terminal-output" id="terminal-output" role="log" aria-live="polite"
+				aria-label="Historial del terminal"></div>
+			<form class="terminal-form" id="terminal-form" autocomplete="off">
+				<span class="terminal-prompt" aria-hidden="true">&gt; </span>
+				<input class="terminal-input" id="terminal-input" type="text" name="command" placeholder="_"
+					aria-label="Comando" autocomplete="off" autocapitalize="off" spellcheck="false">
+			</form>
+			<span class="terminal-hint" aria-hidden="true">mines</span>
+		</div>
+	</dialog>
+
+	<dialog class="mines-dialog" id="mines" aria-labelledby="mines-title">
+		<div class="mines-window">
+			<div class="mines-header">
+				<p class="mines-title" id="mines-title">&gt; mines</p>
+				<p class="mines-message" id="mines-message" aria-live="polite"></p>
+			</div>
+			<div class="mines-body">
+				<div class="mines-status">
+					<span>minas: <span id="mines-count">10</span></span>
+					<span>tiempo: <span id="mines-timer">000</span></span>
+				</div>
+				<div class="mines-grid" id="mines-grid" role="group" aria-label="Buscaminas"></div>
+				<div class="mines-actions">
+					<button type="button" class="mines-action" id="mines-restart">[ reiniciar ]</button>
+					<button type="button" class="mines-action" id="mines-exit">[ salir ]</button>
+				</div>
+			</div>
+		</div>
+	</dialog>
 
 </body>
 
