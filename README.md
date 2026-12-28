@@ -16,7 +16,15 @@ Queda en `http://localhost:8080` (o el puerto que pongas en `PORT`).
 air
 ```
 
-La configuración está en `.air.toml`: recompila al cambiar los archivos `.go` o las plantillas `.html` y reinicia el servidor automáticamente. `air` queda corriendo en primer plano; usa otra terminal para probar los cambios.
+La configuración está en `.air.toml`: recompila al cambiar los archivos `.go`, las plantillas `.html` o los assets `.css` / `.js`, y reinicia el servidor automáticamente. `air` queda corriendo en primer plano; usa otra terminal para probar los cambios.
+
+## Estructura
+
+- `main.go`: servidor HTTP y exportación estática.
+- `portfolio.go`: modelos y contenido del portafolio.
+- `templates/index.html`: plantilla HTML.
+- `assets/styles.css` y `assets/app.js`: estilos e interacciones del inventario.
+- `assets/fonts/`: fuentes JetBrains Mono autoalojadas.
 
 ## Generar el sitio estático
 
@@ -24,7 +32,7 @@ La configuración está en `.air.toml`: recompila al cambiar los archivos `.go` 
 go run . -out public/index.html
 ```
 
-El HTML generado queda en `public/index.html`.
+El HTML generado queda en `public/index.html` y los assets se copian a `public/assets/`.
 
 ## Cloudflare Pages
 
