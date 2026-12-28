@@ -272,22 +272,41 @@
 		}
 
 		.inventory {
+			position: relative;
+			width: 100%;
+			aspect-ratio: 760 / 396;
+			overflow: hidden;
+			background: var(--panel);
+		}
+
+		.inventory-grid,
+		.inventory-items {
+			position: absolute;
+			inset: 0;
 			display: grid;
 			grid-template-columns: repeat(12, 1fr);
 			grid-template-rows: repeat(6, 1fr);
 			gap: 0.7895cqw;
-			width: 100%;
-			aspect-ratio: 760 / 396;
 			padding: 2.5cqw 3.0263cqw 3.0263cqw;
-			background: var(--panel);
+		}
+
+		.inventory-grid {
+			pointer-events: none;
 		}
 
 		.cell {
 			border: 1px dashed rgba(118, 131, 214, 0.45);
+			transition: background-color 0.12s ease, border-color 0.12s ease;
 		}
 
-		.cell--target {
+		.cell--drop {
 			border-color: var(--accent);
+			background: rgba(118, 131, 214, 0.1);
+		}
+
+		.cell--blocked {
+			border-color: rgba(214, 118, 118, 0.65);
+			background: rgba(214, 118, 118, 0.08);
 		}
 
 		.skill {
@@ -300,6 +319,37 @@
 			font-size: clamp(9px, 1.8421cqw, 14px);
 			font-weight: 400;
 			line-height: 1.2;
+			cursor: grab;
+			touch-action: none;
+			user-select: none;
+			-webkit-user-select: none;
+			transition: border-color 0.15s ease;
+		}
+
+		.skill:hover {
+			border-color: rgba(118, 131, 214, 0.55);
+		}
+
+		.skill:focus-visible {
+			outline: 2px solid var(--accent);
+			outline-offset: 2px;
+		}
+
+		.skill.is-dragging {
+			position: fixed;
+			z-index: 20;
+			margin: 0;
+			cursor: grabbing;
+			pointer-events: none;
+			border-color: var(--accent);
+			opacity: 0.95;
+			box-shadow: 0 0 0 1px var(--accent), 0 14px 34px rgba(0, 0, 0, 0.45);
+		}
+
+		body.is-dragging {
+			user-select: none;
+			-webkit-user-select: none;
+			cursor: grabbing;
 		}
 
 		.skill--linux {
@@ -605,13 +655,17 @@
 			<h2 class="section-title" id="skills-title">habilidades</h2>
 			<p class="skills-sub">// arrastra para reorganizar</p>
 			<div class="inventory-wrap">
-				<div class="inventory" role="list" aria-label="Habilidades">
-					{{- range .Cells }}
-					<span class="cell{{ if .Target }} cell--target{{ end }}" aria-hidden="true"></span>
-					{{- end }}
-					{{- range .Skills }}
-					<div class="skill skill--{{ . }}" role="listitem">{{ . }}</div>
-					{{- end }}
+				<div class="inventory">
+					<div class="inventory-grid" aria-hidden="true">
+						{{- range .Cells }}
+						<span class="cell"></span>
+						{{- end }}
+					</div>
+					<div class="inventory-items" role="list" aria-label="Habilidades">
+						{{- range .Skills }}
+						<div class="skill skill--{{ .Name }}" role="listitem" tabindex="0" data-skill="{{ .Name }}" data-col="{{ .Col }}" data-row="{{ .Row }}" data-cols="{{ .Cols }}" data-rows="{{ .Rows }}">{{ .Name }}</div>
+						{{- end }}
+					</div>
 				</div>
 			</div>
 		</section>
@@ -662,6 +716,188 @@
 			<p class="copyright">{{ .Copyright }}</p>
 		</footer>
 	</main>
+
+	<script>
+		(() => {
+			const COLS = 12;
+			const ROWS = 6;
+			const grid = document.querySelector('.inventory');
+			if (!grid) return;
+
+			const cells = Array.from(grid.querySelectorAll('.cell'));
+			const skills = Array.from(grid.querySelectorAll('.skill'));
+			const state = new Map();
+
+			const clamp = (value, min, max) => Math.min(Math.max(value, min), max);
+
+			const areaFor = (s) => `${s.row} / ${s.col} / ${s.row + s.rows} / ${s.col + s.cols}`;
+
+			const apply = (el, s) => {
+				el.dataset.col = s.col;
+				el.dataset.row = s.row;
+				el.style.gridArea = areaFor(s);
+			};
+
+			const overlaps = (a, b) =>
+				a.col < b.col + b.cols &&
+				a.col + a.cols > b.col &&
+				a.row < b.row + b.rows &&
+				a.row + a.rows > b.row;
+
+			const canPlace = (el, col, row) => {
+				const s = state.get(el);
+				if (col < 1 || row < 1 || col + s.cols - 1 > COLS || row + s.rows - 1 > ROWS) return false;
+				const candidate = { col, row, cols: s.cols, rows: s.rows };
+				for (const other of skills) {
+					if (other === el) continue;
+					if (overlaps(candidate, state.get(other))) return false;
+				}
+				return true;
+			};
+
+			const clearHighlight = () => {
+				for (const cell of cells) cell.classList.remove('cell--drop', 'cell--blocked');
+			};
+
+			const highlight = (col, row, cols, rows, valid) => {
+				clearHighlight();
+				if (!col) return;
+				const className = valid ? 'cell--drop' : 'cell--blocked';
+				for (let r = 0; r < rows; r++) {
+					for (let c = 0; c < cols; c++) {
+						const cell = cells[(row - 1 + r) * COLS + (col - 1 + c)];
+						if (cell) cell.classList.add(className);
+					}
+				}
+			};
+
+			const layer = grid.querySelector('.inventory-items');
+
+			const geometry = () => {
+				const rect = layer.getBoundingClientRect();
+				const cs = getComputedStyle(layer);
+				const padL = parseFloat(cs.paddingLeft) || 0;
+				const padT = parseFloat(cs.paddingTop) || 0;
+				const padR = parseFloat(cs.paddingRight) || 0;
+				const padB = parseFloat(cs.paddingBottom) || 0;
+				const gap = parseFloat(cs.columnGap) || 0;
+				return {
+					rect,
+					padL,
+					padT,
+					gap,
+					cellW: (rect.width - padL - padR - gap * (COLS - 1)) / COLS,
+					cellH: (rect.height - padT - padB - gap * (ROWS - 1)) / ROWS,
+				};
+			};
+
+			let drag = null;
+
+			const onMove = (e) => {
+				if (!drag) return;
+				const { el, geo, offsetX, offsetY } = drag;
+				const s = state.get(el);
+				const left = e.clientX - offsetX;
+				const top = e.clientY - offsetY;
+				el.style.left = `${left}px`;
+				el.style.top = `${top}px`;
+
+				const inside =
+					e.clientX >= geo.rect.left && e.clientX <= geo.rect.right &&
+					e.clientY >= geo.rect.top && e.clientY <= geo.rect.bottom;
+				if (!inside) {
+					drag.candidate = null;
+					clearHighlight();
+					return;
+				}
+
+				const stepX = geo.cellW + geo.gap;
+				const stepY = geo.cellH + geo.gap;
+				const col = clamp(Math.round((left - geo.rect.left - geo.padL) / stepX) + 1, 1, COLS - s.cols + 1);
+				const row = clamp(Math.round((top - geo.rect.top - geo.padT) / stepY) + 1, 1, ROWS - s.rows + 1);
+				const valid = canPlace(el, col, row);
+				drag.candidate = { col, row, valid };
+				highlight(col, row, s.cols, s.rows, valid);
+			};
+
+			for (const el of skills) {
+				state.set(el, {
+					col: parseInt(el.dataset.col, 10),
+					row: parseInt(el.dataset.row, 10),
+					cols: parseInt(el.dataset.cols, 10),
+					rows: parseInt(el.dataset.rows, 10),
+				});
+				apply(el, state.get(el));
+
+				el.addEventListener('pointerdown', (e) => {
+					if (drag) return;
+					if (e.pointerType === 'mouse' && e.button !== 0) return;
+					e.preventDefault();
+					const rect = el.getBoundingClientRect();
+					drag = {
+						el,
+						pointerId: e.pointerId,
+						geo: geometry(),
+						offsetX: e.clientX - rect.left,
+						offsetY: e.clientY - rect.top,
+						candidate: null,
+					};
+					el.setPointerCapture(e.pointerId);
+					el.classList.add('is-dragging');
+					document.body.classList.add('is-dragging');
+					el.style.width = `${rect.width}px`;
+					el.style.height = `${rect.height}px`;
+					el.style.left = `${rect.left}px`;
+					el.style.top = `${rect.top}px`;
+					onMove(e);
+				});
+
+				el.addEventListener('pointermove', (e) => {
+					if (!drag || drag.el !== el) return;
+					onMove(e);
+				});
+
+				const end = () => {
+					if (!drag || drag.el !== el) return;
+					const s = state.get(el);
+					if (drag.candidate && drag.candidate.valid) {
+						s.col = drag.candidate.col;
+						s.row = drag.candidate.row;
+					}
+					el.classList.remove('is-dragging');
+					document.body.classList.remove('is-dragging');
+					el.style.left = '';
+					el.style.top = '';
+					el.style.width = '';
+					el.style.height = '';
+					apply(el, s);
+					clearHighlight();
+					try {
+						el.releasePointerCapture(drag.pointerId);
+					} catch {}
+					drag = null;
+				};
+
+				el.addEventListener('pointerup', end);
+				el.addEventListener('pointercancel', end);
+
+				el.addEventListener('keydown', (e) => {
+					const moves = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
+					const move = moves[e.key];
+					if (!move || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+					e.preventDefault();
+					const s = state.get(el);
+					const col = s.col + move[0];
+					const row = s.row + move[1];
+					if (canPlace(el, col, row)) {
+						s.col = col;
+						s.row = row;
+						apply(el, s);
+					}
+				});
+			}
+		})();
+	</script>
 
 </body>
 

@@ -31,9 +31,15 @@ type Contact struct {
 	External bool
 }
 
-type Cell struct {
-	Target bool
+type Skill struct {
+	Name string
+	Col  int
+	Row  int
+	Cols int
+	Rows int
 }
+
+type Cell struct{}
 
 type Portfolio struct {
 	Title        string
@@ -46,7 +52,7 @@ type Portfolio struct {
 	Email        string
 	GitHub       string
 	GitHubURL    string
-	Skills       []string
+	Skills       []Skill
 	Cells        []Cell
 	Goal         string
 	Facts        []Fact
@@ -66,9 +72,6 @@ func main() {
 	out := flag.String("out", "", "write the rendered HTML to this file and exit")
 	flag.Parse()
 
-	cells := make([]Cell, 12*6)
-	cells[5*12+3].Target = true // fila 6, columna 4
-
 	data := Portfolio{
 		Title:        "João Vitor | Trobukan — Portafolio",
 		Brand:        "joao vitor | trobukan",
@@ -80,9 +83,18 @@ func main() {
 		Email:        "trobukan@proton.me",
 		GitHub:       "github.com/trobukan",
 		GitHubURL:    "https://github.com/trobukan",
-		Skills:       []string{"golang", "linux", "docker", "html5", "lua", "nvim", "postgres", "git"},
-		Cells:        cells,
-		Goal:         "Busco una oportunidad profesional en Chile. Quiero establecerme en el país, por lo que mi intención es de largo plazo. Estoy abierto a trabajo remoto o reubicación.",
+		Skills: []Skill{
+			{Name: "golang", Col: 5, Row: 3, Cols: 3, Rows: 3},
+			{Name: "linux", Col: 1, Row: 2, Cols: 2, Rows: 2},
+			{Name: "docker", Col: 8, Row: 4, Cols: 3, Rows: 2},
+			{Name: "html5", Col: 10, Row: 1, Cols: 2, Rows: 1},
+			{Name: "lua", Col: 2, Row: 5, Cols: 2, Rows: 2},
+			{Name: "nvim", Col: 3, Row: 2, Cols: 1, Rows: 2},
+			{Name: "postgres", Col: 5, Row: 6, Cols: 2, Rows: 1},
+			{Name: "git", Col: 10, Row: 2, Cols: 2, Rows: 1},
+		},
+		Cells: make([]Cell, 12*6),
+		Goal:  "Busco una oportunidad profesional en Chile. Quiero establecerme en el país, por lo que mi intención es de largo plazo. Estoy abierto a trabajo remoto o reubicación.",
 		Facts: []Fact{
 			{Key: "modalidad", Value: "remoto · reubicación"},
 			{Key: "disponibilidad", Value: "inmediata"},
