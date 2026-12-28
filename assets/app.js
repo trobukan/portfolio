@@ -1,6 +1,55 @@
-// Inventario de habilidades: posiciones persistentes, tooltips y arrastre.
+// Inventario de habilidades, copiar email y utilidades del sitio.
 (() => {
 	'use strict';
+
+	// Copiar email y botón de imprimir CV
+	const copyText = async (text) => {
+		if (navigator.clipboard && window.isSecureContext) {
+			await navigator.clipboard.writeText(text);
+			return;
+		}
+		const area = document.createElement('textarea');
+		area.value = text;
+		area.setAttribute('readonly', '');
+		area.style.position = 'fixed';
+		area.style.opacity = '0';
+		document.body.append(area);
+		area.select();
+		try {
+			document.execCommand('copy');
+		} finally {
+			area.remove();
+		}
+	};
+
+	for (const button of document.querySelectorAll('[data-copy-email]')) {
+		let timer = null;
+		const initialLabel = button.textContent;
+		button.addEventListener('click', async () => {
+			const email = button.dataset.copyEmail;
+			if (!email) return;
+			try {
+				await copyText(email);
+				button.textContent = '[ copiado! ]';
+				button.classList.add('is-copied');
+				clearTimeout(timer);
+				timer = setTimeout(() => {
+					button.textContent = initialLabel;
+					button.classList.remove('is-copied');
+				}, 2000);
+			} catch {
+				button.textContent = '[ error ]';
+				clearTimeout(timer);
+				timer = setTimeout(() => {
+					button.textContent = initialLabel;
+				}, 2000);
+			}
+		});
+	}
+
+	for (const button of document.querySelectorAll('[data-print]')) {
+		button.addEventListener('click', () => window.print());
+	}
 
 	const COLS = 12;
 	const ROWS = 6;

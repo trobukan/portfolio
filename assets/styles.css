@@ -506,7 +506,14 @@ body.is-dragging {
 }
 
 .project+.project {
-	margin-top: 32px;
+	margin-top: 34px;
+}
+
+.project-head {
+	display: flex;
+	align-items: baseline;
+	gap: 12px;
+	flex-wrap: wrap;
 }
 
 .project h3 {
@@ -517,12 +524,38 @@ body.is-dragging {
 	color: var(--text);
 }
 
+.project-status {
+	font-size: 12px;
+	font-weight: 500;
+	line-height: 1.2;
+	color: var(--accent);
+	border: 1px solid rgba(118, 131, 214, 0.45);
+	padding: 2px 7px;
+}
+
+.project-stack {
+	margin: 8px 0 0;
+	font-size: 13px;
+	font-weight: 400;
+	line-height: 1.2;
+	color: var(--muted);
+}
+
 .project-desc {
 	margin: 10px 0 0;
 	font-size: 16px;
 	font-weight: 400;
-	line-height: 1.2;
-	color: var(--muted-2);
+	line-height: 1.4;
+	color: var(--text);
+}
+
+.project-solved {
+	margin: 8px 0 0;
+	font-size: 14px;
+	font-weight: 400;
+	line-height: 1.6;
+	color: var(--body);
+	max-width: 700px;
 }
 
 .project-link {
@@ -566,7 +599,145 @@ body.is-dragging {
 }
 
 .contact-list dd {
+	display: flex;
+	align-items: baseline;
+	flex-wrap: wrap;
+	gap: 12px;
 	margin: 0;
+}
+
+.copy-email,
+.cv-print {
+	padding: 0;
+	border: 0;
+	background: none;
+	color: var(--muted);
+	font: inherit;
+	font-size: 13px;
+	line-height: 1.2;
+	cursor: pointer;
+}
+
+.copy-email:hover,
+.cv-print:hover {
+	color: var(--accent);
+}
+
+.copy-email.is-copied {
+	color: var(--accent);
+}
+
+.copy-email:focus-visible,
+.cv-print:focus-visible {
+	outline: 2px solid var(--accent);
+	outline-offset: 4px;
+}
+
+/* CV */
+
+.nav a[aria-current="page"] {
+	color: var(--accent);
+}
+
+.cv-hero {
+	padding-bottom: 30px;
+}
+
+.cv-title-row {
+	display: flex;
+	justify-content: space-between;
+	align-items: baseline;
+	flex-wrap: wrap;
+	gap: 16px;
+	margin-top: 14px;
+}
+
+.cv-title-row h1 {
+	margin: 0;
+	font-size: 56px;
+	font-weight: 800;
+	line-height: 1.05;
+	color: var(--text);
+}
+
+.cv-contact-line {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: baseline;
+	gap: 10px;
+	margin: 26px 0 0;
+	font-size: 15px;
+	font-weight: 500;
+	line-height: 1.2;
+	color: var(--accent);
+}
+
+.cv-contact-line a {
+	text-decoration: none;
+}
+
+.cv-contact-line a:hover {
+	text-decoration: underline;
+}
+
+.cv-sep {
+	color: var(--faint);
+}
+
+.cv-section {
+	padding-bottom: 36px;
+}
+
+.cv-facts {
+	margin-top: 24px;
+}
+
+@media print {
+	html,
+	body {
+		background: #fff;
+		color: #111;
+	}
+
+	.site-header,
+	.cv-print,
+	.copy-email,
+	.site-footer {
+		display: none !important;
+	}
+
+	.page {
+		width: 100%;
+		margin: 0;
+	}
+
+	.divider {
+		background: #ddd;
+	}
+
+	.kicker,
+	.project-status,
+	.project-link,
+	.cv-contact-line {
+		color: #333;
+	}
+
+	.bio,
+	.goal-text,
+	.project-desc,
+	.project-solved,
+	.project-stack,
+	.facts dt,
+	.facts dd,
+	.cv-title-row h1,
+	.section-title,
+	.project h3 {
+		color: #111;
+	}
+
+	.project-status {
+		border-color: #999;
+	}
 }
 
 .contact-list a {
@@ -683,7 +854,7 @@ body.is-modal-open {
 
 .terminal-line--command {
 	display: grid;
-	grid-template-columns: 12ch 1fr;
+	grid-template-columns: 14ch 1fr;
 	column-gap: 0;
 	color: var(--muted);
 }
@@ -884,6 +1055,10 @@ body.is-modal-open {
 
 	.hero-name h1 {
 		font-size: clamp(40px, 12vw, 96px);
+	}
+
+	.cv-title-row h1 {
+		font-size: clamp(34px, 10vw, 56px);
 	}
 
 	.cursor {

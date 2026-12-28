@@ -3,6 +3,9 @@ package main
 type Project struct {
 	Name        string
 	Description string
+	Stack       string
+	Status      string
+	Solved      string
 	URL         string
 	Link        string
 }
@@ -34,6 +37,7 @@ type Skill struct {
 type Cell struct{}
 
 type Portfolio struct {
+	SiteURL      string
 	Title        string
 	Brand        string
 	Name         string
@@ -57,6 +61,7 @@ type Portfolio struct {
 
 func portfolioData() Portfolio {
 	return Portfolio{
+		SiteURL:      "https://trobukan.pages.dev",
 		Title:        "João Vitor | Trobukan — Portafolio",
 		Brand:        "joao vitor | trobukan",
 		Name:         "João Vitor",
@@ -145,11 +150,32 @@ func portfolioData() Portfolio {
 			{
 				Name:        "docv",
 				Description: "Visualizador CLI de documentación local en Go.",
+				Stack:       "Go · net/http · CLI · Linux",
+				Status:      "activo",
+				Solved:      "Sirve /usr/share/doc en el navegador vía HTTP local en 127.0.0.1, validando rutas para impedir acceso fuera del directorio.",
 				URL:         "https://github.com/trobukan/docv",
 				Link:        "github.com/trobukan/docv",
 			},
+			{
+				Name:        "rutcl",
+				Description: "Librería en V para validar, formatear y generar RUT chileno.",
+				Stack:       "V · librería · sin dependencias",
+				Status:      "activo",
+				Solved:      "Calcula el dígito verificador (módulo 11), acepta distintos formatos de entrada, enmascara el RUT en logs y genera valores válidos para tests.",
+				URL:         "https://github.com/trobukan/rutcl",
+				Link:        "github.com/trobukan/rutcl",
+			},
+			{
+				Name:        "task-tracker",
+				Description: "Gestor de tareas por línea de comandos escrito en Go.",
+				Stack:       "Go · CLI · JSON",
+				Status:      "completado",
+				Solved:      "Permite crear, actualizar, eliminar y filtrar tareas por estado desde el terminal, persistiendo en JSON sin dependencias externas.",
+				URL:         "https://github.com/trobukan/task-tracker",
+				Link:        "github.com/trobukan/task-tracker",
+			},
 		},
-		ProjectsNote: "// más proyectos próximamente",
+		ProjectsNote: "// más código en github.com/trobukan",
 		Contacts: []Contact{
 			{Label: "email", Href: "mailto:trobukan@proton.me", Value: "trobukan@proton.me"},
 			{Label: "github", Href: "https://github.com/trobukan", Value: "github.com/trobukan", External: true},

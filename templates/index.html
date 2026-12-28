@@ -7,6 +7,23 @@
 	<meta name="theme-color" content="#1a1a1a">
 	<title>{{ .Title }}</title>
 	<meta name="description" content="{{ .Bio }}">
+	<link rel="canonical" href="{{ .SiteURL }}/">
+	<link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
+	<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+	<meta property="og:type" content="website">
+	<meta property="og:locale" content="es_ES">
+	<meta property="og:site_name" content="João Vitor | Trobukan">
+	<meta property="og:title" content="{{ .Title }}">
+	<meta property="og:description" content="{{ .Bio }}">
+	<meta property="og:url" content="{{ .SiteURL }}/">
+	<meta property="og:image" content="{{ .SiteURL }}/assets/og-image.png">
+	<meta property="og:image:width" content="1200">
+	<meta property="og:image:height" content="630">
+	<meta property="og:image:alt" content="João Vitor — desarrollador backend especializado en Go">
+	<meta name="twitter:card" content="summary_large_image">
+	<meta name="twitter:title" content="{{ .Title }}">
+	<meta name="twitter:description" content="{{ .Bio }}">
+	<meta name="twitter:image" content="{{ .SiteURL }}/assets/og-image.png">
 	<link rel="stylesheet" href="/assets/styles.css">
 	<script src="/assets/app.js" defer></script>
 	<script src="/assets/terminal.js" defer></script>
@@ -21,6 +38,7 @@
 				aria-controls="terminal" title="Abrir terminal (Ctrl + `)">&gt;_</button>
 			<nav class="nav" aria-label="Navegación">
 				<a href="#sobre">sobre</a>
+				<a href="/cv">cv</a>
 				<a href="#contacto">contacto</a>
 			</nav>
 		</div>
@@ -95,8 +113,13 @@
 			<h2 class="section-title" id="projects-title">proyectos</h2>
 			{{- range .Projects }}
 			<article class="project">
-				<h3>{{ .Name }}</h3>
+				<div class="project-head">
+					<h3>{{ .Name }}</h3>
+					<span class="project-status">{{ .Status }}</span>
+				</div>
+				<p class="project-stack">{{ .Stack }}</p>
 				<p class="project-desc">{{ .Description }}</p>
+				<p class="project-solved">{{ .Solved }}</p>
 				<a class="project-link" href="{{ .URL }}" target="_blank" rel="noopener noreferrer">{{ .Link }}</a>
 			</article>
 			{{- end }}
@@ -110,8 +133,12 @@
 			<dl class="contact-list">
 				{{- range .Contacts }}
 				<dt>{{ .Label }}</dt>
-				<dd><a href="{{ .Href }}" {{ if .External }} target="_blank" rel="noopener noreferrer" {{ end }}>{{ .Value
-						}}</a></dd>
+				<dd>
+					<a href="{{ .Href }}" {{ if .External }} target="_blank" rel="noopener noreferrer" {{ end }}>{{ .Value }}</a>
+					{{- if eq .Label "email" }}
+					<button type="button" class="copy-email" data-copy-email="{{ .Value }}" aria-label="Copiar email">[ copiar ]</button>
+					{{- end }}
+				</dd>
 				{{- end }}
 			</dl>
 		</section>

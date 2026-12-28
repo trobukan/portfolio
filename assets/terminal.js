@@ -16,6 +16,26 @@
 		['skills', 'abrir el inventario'],
 		['projects', 'ver proyectos'],
 		['contact', 'cómo contactarme'],
+		['cv', 'abrir currículum'],
+		['whoami', 'resumen rápido'],
+		['ls', 'listar secciones'],
+		['open github', 'abrir GitHub'],
+		['clear', 'limpiar pantalla'],
+	];
+
+	const COMPLETIONS = [
+		'help',
+		'about',
+		'skills',
+		'projects',
+		'contact',
+		'cv',
+		'whoami',
+		'ls',
+		'open github',
+		'clear',
+		'exit',
+		'quit',
 	];
 
 	const TARGETS = {
@@ -24,6 +44,10 @@
 		projects: '.projects',
 		contact: '#contacto',
 	};
+
+	const history = [];
+	let historyIndex = 0;
+	let draft = '';
 
 	const updateBodyLock = () => {
 		document.body.classList.toggle('is-modal-open', terminal.open || Boolean(minesDialog && minesDialog.open));
@@ -71,10 +95,56 @@
 		target.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' });
 	};
 
+	const longestCommonPrefix = (items) => {
+		if (!items.length) return '';
+		let prefix = items[0];
+		for (let i = 1; i < items.length; i++) {
+			while (!items[i].startsWith(prefix)) {
+				prefix = prefix.slice(0, -1);
+				if (!prefix) return '';
+			}
+		}
+		return prefix;
+	};
+
+	const moveCaretToEnd = () => {
+		const end = input.value.length;
+		input.setSelectionRange(end, end);
+	};
+
+	const autocomplete = () => {
+		const raw = input.value.trimStart().toLowerCase();
+		if (!raw) {
+			appendLine(COMPLETIONS.join('  '));
+			return;
+		}
+		const matches = COMPLETIONS.filter((cmd) => cmd.startsWith(raw));
+		if (matches.length === 1) {
+			input.value = matches[0];
+			moveCaretToEnd();
+			return;
+		}
+		if (matches.length > 1) {
+			const prefix = longestCommonPrefix(matches);
+			if (prefix.length > raw.length) {
+				input.value = prefix;
+				moveCaretToEnd();
+			} else {
+				appendLine(matches.join('  '));
+			}
+		}
+	};
+
 	const runCommand = (raw) => {
 		const command = raw.trim();
 		if (!command) return;
-		const name = command.toLowerCase();
+		if (history[history.length - 1] !== command) {
+			history.push(command);
+		}
+		historyIndex = history.length;
+		draft = '';
+
+		const name = command.toLowerCase().replace(/\s+/g, ' ');
 		appendLine(`> ${command}`, 'terminal-line--cmd');
 
 		switch (name) {
@@ -87,6 +157,19 @@
 			case 'projects':
 			case 'contact':
 				navigateTo(name);
+				break;
+			case 'cv':
+				window.location.href = '/cv';
+				break;
+			case 'whoami':
+				appendLine('joão vitor (trobukan) — desarrollador backend en Go · Linux / Neovim');
+				break;
+			case 'ls':
+				appendLine('sobre/  habilidades/  objetivos/  proyectos/  contacto/  cv.html');
+				break;
+			case 'open github':
+				appendLine('abriendo github.com/trobukan...');
+				window.open('https://github.com/trobukan', '_blank', 'noopener,noreferrer');
 				break;
 			case 'clear':
 				output.replaceChildren();
@@ -126,6 +209,35 @@
 		input.value = '';
 		runCommand(value);
 		input.focus();
+	});
+
+	input.addEventListener('keydown', (event) => {
+		if ((event.ctrlKey || event.metaKey) && !event.altKey && event.key.toLowerCase() === 'l') {
+			event.preventDefault();
+			output.replaceChildren();
+			return;
+		}
+		if (event.key === 'Tab' && !event.shiftKey && !event.ctrlKey && !event.metaKey && !event.altKey) {
+			event.preventDefault();
+			autocomplete();
+			return;
+		}
+		if (event.key === 'ArrowUp' && !event.ctrlKey && !event.metaKey && !event.altKey) {
+			if (!history.length) return;
+			event.preventDefault();
+			if (historyIndex === history.length) draft = input.value;
+			historyIndex = Math.max(0, historyIndex - 1);
+			input.value = history[historyIndex];
+			moveCaretToEnd();
+			return;
+		}
+		if (event.key === 'ArrowDown' && !event.ctrlKey && !event.metaKey && !event.altKey) {
+			if (historyIndex >= history.length) return;
+			event.preventDefault();
+			historyIndex = Math.min(history.length, historyIndex + 1);
+			input.value = historyIndex === history.length ? draft : history[historyIndex];
+			moveCaretToEnd();
+		}
 	});
 
 	terminal.addEventListener('click', (event) => {

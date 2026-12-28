@@ -22,10 +22,10 @@ La configuración está en `.air.toml`: recompila al cambiar los archivos `.go`,
 
 - `main.go`: servidor HTTP y exportación estática.
 - `portfolio.go`: modelos y contenido del portafolio.
-- `templates/index.html`: plantilla HTML.
-- `assets/styles.css`: estilos del sitio, del inventario, del terminal y del buscaminas.
-- `assets/app.js`: interacciones del inventario.
-- `assets/terminal.js`: terminal de navegación (`>_`) y buscaminas secreto (`mines`).
+- `templates/`: plantillas HTML (`index.html`, `cv.html`).
+- `assets/styles.css`: estilos del sitio, del inventario y del terminal.
+- `assets/app.js`: interacciones del inventario y utilidades del sitio.
+- `assets/terminal.js`: terminal de navegación (`>_`).
 - `assets/fonts/`: fuentes JetBrains Mono autoalojadas.
 
 ## Generar el sitio estático

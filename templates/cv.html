@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<meta name="theme-color" content="#1a1a1a">
+	<title>CV — {{ .Title }}</title>
+	<meta name="description" content="Currículum de {{ .Name }} — desarrollador backend especializado en Go.">
+	<link rel="canonical" href="{{ .SiteURL }}/cv">
+	<link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
+	<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+	<meta property="og:type" content="profile">
+	<meta property="og:locale" content="es_ES">
+	<meta property="og:site_name" content="João Vitor | Trobukan">
+	<meta property="og:title" content="CV — {{ .Name }}">
+	<meta property="og:description" content="Desarrollador backend especializado en Go. Linux (Void Linux), Neovim, Docker y PostgreSQL.">
+	<meta property="og:url" content="{{ .SiteURL }}/cv">
+	<meta property="og:image" content="{{ .SiteURL }}/assets/og-image.png">
+	<meta property="og:image:width" content="1200">
+	<meta property="og:image:height" content="630">
+	<meta name="twitter:card" content="summary_large_image">
+	<meta name="twitter:title" content="CV — {{ .Name }}">
+	<meta name="twitter:description" content="Desarrollador backend especializado en Go.">
+	<meta name="twitter:image" content="{{ .SiteURL }}/assets/og-image.png">
+	<link rel="stylesheet" href="/assets/styles.css">
+	<script src="/assets/app.js" defer></script>
+</head>
+
+<body>
+
+	<header class="site-header">
+		<a class="brand" href="/">{{ .Brand }}</a>
+		<div class="header-right">
+			<nav class="nav" aria-label="Navegación">
+				<a href="/">inicio</a>
+				<a href="/cv" aria-current="page">cv</a>
+				<a href="/#contacto">contacto</a>
+			</nav>
+		</div>
+	</header>
+
+	<main class="page cv-page">
+		<section class="cv-hero">
+			<p class="kicker">// currículum</p>
+			<div class="cv-title-row">
+				<h1>{{ .Name }}</h1>
+				<button type="button" class="cv-print" data-print>[ imprimir / pdf ]</button>
+			</div>
+			<p class="bio">{{ .Bio }}</p>
+			<p class="cv-contact-line">
+				<a href="mailto:{{ .Email }}">{{ .Email }}</a>
+				<button type="button" class="copy-email" data-copy-email="{{ .Email }}" aria-label="Copiar email">[ copiar ]</button>
+				<span class="cv-sep" aria-hidden="true">·</span>
+				<a href="{{ .GitHubURL }}" target="_blank" rel="noopener noreferrer">{{ .GitHub }}</a>
+			</p>
+		</section>
+
+		<hr class="divider">
+
+		<section class="cv-section" aria-labelledby="cv-skills-title">
+			<h2 class="section-title" id="cv-skills-title">habilidades</h2>
+			<dl class="facts cv-facts">
+				{{- range .Skills }}
+				<dt>{{ .Title }}</dt>
+				<dd>{{ .Note }}</dd>
+				{{- end }}
+			</dl>
+		</section>
+
+		<hr class="divider">
+
+		<section class="cv-section" aria-labelledby="cv-projects-title">
+			<h2 class="section-title" id="cv-projects-title">proyectos</h2>
+			{{- range .Projects }}
+			<article class="project">
+				<div class="project-head">
+					<h3>{{ .Name }}</h3>
+					<span class="project-status">{{ .Status }}</span>
+				</div>
+				<p class="project-stack">{{ .Stack }}</p>
+				<p class="project-desc">{{ .Description }}</p>
+				<p class="project-solved">{{ .Solved }}</p>
+				<a class="project-link" href="{{ .URL }}" target="_blank" rel="noopener noreferrer">{{ .Link }}</a>
+			</article>
+			{{- end }}
+		</section>
+
+		<hr class="divider">
+
+		<section class="cv-section" aria-labelledby="cv-goals-title">
+			<h2 class="section-title" id="cv-goals-title">objetivo y disponibilidad</h2>
+			<p class="goal-text">{{ .Goal }}</p>
+			<dl class="facts">
+				{{- range .Facts }}
+				<dt>{{ .Key }}</dt>
+				<dd>{{ .Value }}</dd>
+				{{- end }}
+			</dl>
+		</section>
+
+		<hr class="divider">
+
+		<footer class="site-footer">
+			<p>{{ .FooterNote }}</p>
+			<p class="copyright">{{ .Copyright }}</p>
+		</footer>
+	</main>
+
+</body>
+
+</html>
