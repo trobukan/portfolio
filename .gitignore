@@ -1,3 +1,4 @@
 tmp/
 app
 public/
+build-errors.log

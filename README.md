@@ -10,6 +10,14 @@ go run .
 
 Queda en `http://localhost:8080` (o el puerto que pongas en `PORT`).
 
+## Recarga en vivo con Air
+
+```sh
+air
+```
+
+La configuración está en `.air.toml`: recompila al cambiar los archivos `.go` o las plantillas `.html` y reinicia el servidor automáticamente. `air` queda corriendo en primer plano; usa otra terminal para probar los cambios.
+
 ## Generar el sitio estático
 
 ```sh
