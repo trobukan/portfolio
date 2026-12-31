@@ -27,6 +27,7 @@
 	<link rel="stylesheet" href="/assets/styles.css">
 	<script src="/assets/app.js" defer></script>
 	<script src="/assets/terminal.js" defer></script>
+	<script src="/assets/rutcl.js" defer></script>
 </head>
 
 <body>
@@ -122,6 +123,35 @@
 				<p class="project-solved">{{ .Solved }}</p>
 				{{- if .URL }}
 				<a class="project-link" href="{{ .URL }}" target="_blank" rel="noopener noreferrer">{{ .Link }}</a>
+				{{- end }}
+				{{- if eq .Name "rutcl" }}
+				<details class="rut-demo" id="rutcl-demo">
+					<summary>Probar rutcl</summary>
+					<p>Usa datos de prueba. Esta demo en JavaScript reproduce la validación estricta de rutcl en tu navegador. No envía ni guarda el RUT.</p>
+					<noscript>Activa JavaScript para probar la demo.</noscript>
+					<div data-rut-controls hidden>
+						<label for="rut-input">RUT de ejemplo</label>
+						<input id="rut-input" type="text" value="12.345.678-5" autocomplete="off" spellcheck="false"
+							autocapitalize="off" aria-describedby="rut-formats">
+						<p id="rut-formats">Formatos: 12.345.678-5, 12345678-5 o 123456785.</p>
+						<div class="rut-examples">
+							<button type="button" data-example="12.345.678-5">Válido</button>
+							<button type="button" data-example="6-k">Con K</button>
+							<button type="button" data-example="12.345.678-4">DV incorrecto</button>
+							<button type="button" data-example="">Limpiar</button>
+						</div>
+						<label for="rut-visible">Cifras visibles en la máscara</label>
+						<select id="rut-visible">
+							<option value="0">Ninguna</option>
+							<option value="1">Última cifra</option>
+							<option value="2">Últimas 2</option>
+							<option value="3">Últimas 3</option>
+						</select>
+						<label><input type="checkbox" id="rut-dv"> Mostrar dígito verificador (DV)</label>
+						<output for="rut-input rut-visible rut-dv" aria-live="polite"></output>
+						<p>El módulo 11 comprueba el DV. No confirma la identidad ni que el RUT esté asignado.</p>
+					</div>
+				</details>
 				{{- end }}
 			</article>
 			{{- end }}

@@ -14,7 +14,7 @@ the CV are in Spanish.
 
 ## Featured projects
 
-- [rutcl](https://github.com/trobukan/rutcl) — a V library for validating, formatting and masking Chilean RUT identifiers.
+- [rutcl](https://github.com/trobukan/rutcl) — a V library for validating, formatting and masking Chilean RUT identifiers. [Try the browser demo](https://trobukan.pages.dev/#rutcl-demo).
 - [docv](https://github.com/trobukan/docv) — a local browser for Linux package documentation with offline Markdown rendering.
 - [Loglens](https://github.com/trobukan/loglens) — a Go CLI that ranks HTTP routes by error count while reading JSONL logs line by line.
 - **Linkcheck** (upcoming) — a concurrent link checker for catching broken links in CI.
@@ -82,4 +82,5 @@ and `assets/`. Cloudflare Pages serves the contents of `public/`.
 | `assets/styles.css` | Layout, skills inventory and terminal styles |
 | `assets/app.js` | Skills inventory and page interactions |
 | `assets/terminal.js` | Browser terminal and navigation commands |
+| `assets/rutcl.js` | Local JavaScript demo of rutcl's strict validation and masking rules |
 | `assets/fonts/` | Self-hosted JetBrains Mono fonts |
