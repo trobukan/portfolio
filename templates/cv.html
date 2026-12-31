@@ -81,7 +81,9 @@
 				<p class="project-stack">{{ .Stack }}</p>
 				<p class="project-desc">{{ .Description }}</p>
 				<p class="project-solved">{{ .Solved }}</p>
+				{{- if .URL }}
 				<a class="project-link" href="{{ .URL }}" target="_blank" rel="noopener noreferrer">{{ .Link }}</a>
+				{{- end }}
 			</article>
 			{{- end }}
 		</section>
