@@ -738,6 +738,10 @@ body.is-dragging {
 	.project-status {
 		border-color: #999;
 	}
+
+	.project {
+		break-inside: avoid;
+	}
 }
 
 .contact-list a {
