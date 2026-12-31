@@ -12,6 +12,13 @@ the CV are in Spanish.
 |---|---|
 | [![Introduction and skills inventory](docs/home.png)](docs/home.png) | [![Terminal showing the output of whoami and ls](docs/terminal.png)](docs/terminal.png) |
 
+## Featured projects
+
+- [rutcl](https://github.com/trobukan/rutcl) — a V library for validating, formatting and masking Chilean RUT identifiers.
+- [docv](https://github.com/trobukan/docv) — a local browser for Linux package documentation with offline Markdown rendering.
+- [Loglens](https://github.com/trobukan/loglens) — a Go CLI that ranks HTTP routes by error count while reading JSONL logs line by line.
+- **Linkcheck** (upcoming) — a concurrent link checker for catching broken links in CI.
+
 ## Explore the site
 
 Select `>_` in the header and type `help` for the available commands.
