@@ -573,24 +573,37 @@ body.is-dragging {
 	text-decoration: underline;
 }
 
-.rut-demo {
+:is(.rut-demo, .docv-demo) {
 	margin-top: 16px;
-	max-width: 560px;
 	font-size: 14px;
 	line-height: 1.6;
 	color: var(--body);
 	scroll-margin-top: 20px;
 }
 
-.rut-demo summary {
+.rut-demo { max-width: 560px; }
+
+:is(.rut-demo, .docv-demo) summary {
 	cursor: pointer;
 	color: var(--accent);
 	font-weight: 600;
 }
 
-.rut-demo p {
+:is(.rut-demo, .docv-demo) p {
 	margin: 10px 0;
 }
+
+.docv-demo { max-width: 700px; }
+.docv-demo ol { padding-inline-start: 1.5em; }
+.docv-demo li + li { margin-top: 16px; }
+.docv-demo img {
+	display: block;
+	width: 100%;
+	height: auto;
+	margin-top: 8px;
+	border: 1px solid var(--faint);
+}
+.docv-demo a { color: var(--accent); }
 
 .rut-demo label {
 	display: block;

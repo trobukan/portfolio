@@ -155,6 +155,31 @@
 						<p>El módulo 11 comprueba el DV. No confirma la identidad ni que el RUT esté asignado.</p>
 					</div>
 				</details>
+				{{- else if eq .Name "docv" }}
+				<details class="docv-demo" id="docv-demo">
+					<summary>Ver la demo de docv</summary>
+					<p>Capturas de una sesión real con un paquete de ejemplo. Esta demo estática no necesita instalar docv ni acceder a tus archivos.</p>
+					<ol>
+						<li>
+							Buscar <code>demo-cli</code> en el catálogo. Como el paquete no tiene documento principal, docv abre su lista de archivos.
+							<img src="/assets/docv-demo/catalog.webp" width="900" height="450" loading="lazy"
+								alt="Catálogo de docv filtrado por demo-cli, identificado como directorio">
+						</li>
+						<li>
+							Entrar en <code>examples/</code> y abrir <code>inicio rápido.md</code>.
+							<img src="/assets/docv-demo/files.webp" width="900" height="450" loading="lazy"
+								alt="Listado de examples con el archivo inicio rápido.md y la ruta navegable del paquete">
+						</li>
+						<li>
+							Leer el Markdown sin conexión. El enlace <strong>archivos</strong> lleva de vuelta a <code>examples/</code>.
+							<img src="/assets/docv-demo/reader.webp" width="900" height="450" loading="lazy"
+								alt="Guía de inicio rápido renderizada con un bloque de código y el enlace archivos en la cabecera">
+						</li>
+					</ol>
+					<p>En Linux, puedes probar el mismo recorrido con un paquete instalado: sigue
+						<a href="https://github.com/trobukan/docv#quick-start">las instrucciones de docv</a> y abre, por ejemplo, <code>bison → examples/ → README.md</code> si tu distribución incluye esos archivos.</p>
+					<p>En tu equipo, docv sirve solo en <code>127.0.0.1</code> y restringe los archivos a <code>/usr/share/doc</code>. Si abres un paquete directamente, el acceso queda limitado a su carpeta.</p>
+				</details>
 				{{- end }}
 			</article>
 			{{- end }}
