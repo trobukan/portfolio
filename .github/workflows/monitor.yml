@@ -65,3 +65,24 @@ jobs:
           } >> "$GITHUB_STEP_SUMMARY"
 
           exit "$failed"
+
+      - name: Comprobar enlaces a proyectos con Linkcheck v0.1.0
+        if: ${{ !cancelled() }}
+        shell: bash
+        run: |
+          cd "$(mktemp -d "$RUNNER_TEMP/linkcheck.XXXXXX")"
+          archive=linkcheck_0.1.0_linux_amd64.tar.gz
+          curl --fail --silent --show-error --location --retry 2 --max-time 30 \
+            --output "$archive" "https://github.com/trobukan/linkcheck/releases/download/v0.1.0/$archive"
+          printf '%s  %s\n' '0e16bfdf7f051cdb4ec4ae99c99542182beba1a2231fb1d8288d06e001339d23' "$archive" \
+            | sha256sum --check --strict
+          tar -xzf "$archive" linkcheck
+
+          printf '%s\n' \
+            'https://github.com/trobukan/rutcl' \
+            'https://github.com/trobukan/docv' \
+            'https://github.com/trobukan/loglens' \
+            'https://github.com/trobukan/linkcheck' > urls.txt
+          printf '\n### Enlaces a proyectos\n\n' >> "$GITHUB_STEP_SUMMARY"
+          ./linkcheck --concurrency 2 --timeout 15s urls.txt \
+            | sed 's/^/    /' | tee -a "$GITHUB_STEP_SUMMARY"
