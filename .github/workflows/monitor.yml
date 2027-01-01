@@ -1,0 +1,67 @@
+name: Monitor del portafolio
+
+on:
+  schedule:
+    - cron: '23 12 * * *'
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  monitor:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    env:
+      SITE_URL: https://trobukan.pages.dev
+      LOGLENS_VERSION: 0.1.0
+    steps:
+      - name: Instalar Loglens desde la release
+        shell: bash
+        run: |
+          mkdir "$RUNNER_TEMP/loglens"
+          cd "$RUNNER_TEMP/loglens" || exit 1
+
+          release="https://github.com/trobukan/loglens/releases/download/v${LOGLENS_VERSION}"
+          archive="loglens_${LOGLENS_VERSION}_linux_amd64.tar.gz"
+          curl --fail --silent --show-error --location --max-time 30 --remote-name "$release/$archive"
+          curl --fail --silent --show-error --location --max-time 30 --remote-name "$release/checksums.txt"
+          grep -F "  $archive" checksums.txt | sha256sum --check --strict
+          tar -xzf "$archive"
+
+      - name: Comprobar páginas y generar informe
+        shell: bash
+        run: |
+          logs="$RUNNER_TEMP/portfolio-access.jsonl"
+          : > "$logs"
+          failed=0
+
+          {
+            printf '## Chequeo del portafolio\n\n'
+            printf 'Solicitudes de monitoreo a %s\n\n' "$SITE_URL"
+            printf '| Ruta | Resultado |\n| --- | --- |\n'
+
+            for path in / /cv; do
+              if status=$(curl --silent --show-error --location --max-redirs 5 \
+                --max-time 20 --output /dev/null --write-out '%{http_code}' "$SITE_URL$path"); then
+                printf '{"path":"%s","status":%s}\n' "$path" "$status" >> "$logs"
+                printf '| `%s` | HTTP %s |\n' "$path" "$status"
+                if [[ "$status" != 200 ]]; then
+                  failed=1
+                fi
+              else
+                printf '| `%s` | Sin respuesta HTTP completa |\n' "$path"
+                failed=1
+              fi
+            done
+
+            printf '\n### Informe de Loglens\n\n'
+            if [[ -s "$logs" ]]; then
+              printf '```text\n'
+              "$RUNNER_TEMP/loglens/loglens" "$logs"
+              printf '```\n'
+            else
+              printf 'No se recibieron respuestas HTTP para analizar.\n'
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"
+
+          exit "$failed"
