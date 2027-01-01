@@ -17,7 +17,7 @@ the CV are in Spanish.
 - [rutcl](https://github.com/trobukan/rutcl) — a V library for validating, formatting and masking Chilean RUT identifiers. [Try the browser demo](https://trobukan.pages.dev/#rutcl-demo).
 - [docv](https://github.com/trobukan/docv) — a local browser for Linux package documentation with offline Markdown rendering.
 - [Loglens](https://github.com/trobukan/loglens) — a Go CLI that ranks HTTP routes by error count while reading JSONL logs line by line.
-- **Linkcheck** (upcoming) — a concurrent link checker for catching broken links in CI.
+- [Linkcheck](https://github.com/trobukan/linkcheck) — a concurrent link checker that verifies project links in the [daily monitor](.github/workflows/monitor.yml).
 
 ## Explore the site
 
