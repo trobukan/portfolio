@@ -1,6 +1,7 @@
 package main
 
 type Project struct {
+	Slug        string
 	Name        string
 	Description string
 	Stack       string
@@ -9,6 +10,10 @@ type Project struct {
 	URL         string
 	Link        string
 	DemoURL     string
+}
+
+func (p Project) Path() string {
+	return "/proyectos/" + p.Slug + "/"
 }
 
 type Fact struct {
@@ -149,6 +154,7 @@ func portfolioData() Portfolio {
 		},
 		Projects: []Project{
 			{
+				Slug:        "rutcl",
 				Name:        "rutcl",
 				Description: "Biblioteca para validar y formatear el RUT chileno.",
 				Stack:       "V · librería · sin dependencias",
@@ -158,6 +164,7 @@ func portfolioData() Portfolio {
 				Link:        "github.com/trobukan/rutcl",
 			},
 			{
+				Slug:        "docv",
 				Name:        "docv",
 				Description: "Lector de documentación instalada en Linux.",
 				Stack:       "Go · net/http · Markdown · Linux",
@@ -167,6 +174,7 @@ func portfolioData() Portfolio {
 				Link:        "github.com/trobukan/docv",
 			},
 			{
+				Slug:        "loglens",
 				Name:        "Loglens",
 				Description: "Analizador de registros HTTP para la terminal.",
 				Stack:       "Go · CLI · JSONL",
@@ -176,6 +184,7 @@ func portfolioData() Portfolio {
 				Link:        "github.com/trobukan/loglens",
 			},
 			{
+				Slug:        "linkcheck",
 				Name:        "Linkcheck",
 				Description: "Verificador de enlaces rotos para proyectos de software.",
 				Stack:       "Go · net/http · concurrencia",

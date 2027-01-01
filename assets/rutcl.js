@@ -40,6 +40,12 @@
 	}
 
 	demo.addEventListener('input', update);
+	demo.querySelector('#rut-generate').addEventListener('click', () => {
+		// Mismo rango que random() en rutcl.
+		const digits = String(1_000_000 + Math.floor(Math.random() * 49_000_000));
+		input.value = `${group(digits)}-${checkDigit(digits)}`;
+		update();
+	});
 	for (const button of demo.querySelectorAll('[data-example]')) {
 		button.addEventListener('click', () => {
 			input.value = button.dataset.example;
@@ -53,15 +59,7 @@
 		showDV.checked = false;
 		update();
 	}
-	function openFromLink() {
-		if (location.hash === '#rutcl-demo') demo.open = true;
-	}
-	demo.addEventListener('toggle', () => {
-		if (!demo.open) reset();
-	});
 	window.addEventListener('pagehide', reset);
-	window.addEventListener('hashchange', openFromLink);
 	reset();
 	demo.querySelector('[data-rut-controls]').hidden = false;
-	openFromLink();
 })();

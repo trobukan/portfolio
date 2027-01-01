@@ -27,7 +27,6 @@
 	<link rel="stylesheet" href="/assets/styles.css">
 	<script src="/assets/app.js" defer></script>
 	<script src="/assets/terminal.js" defer></script>
-	<script src="/assets/rutcl.js" defer></script>
 </head>
 
 <body>
@@ -113,74 +112,17 @@
 		<section class="projects" aria-labelledby="projects-title">
 			<h2 class="section-title" id="projects-title">proyectos</h2>
 			{{- range .Projects }}
-			<article class="project">
+			<article class="project" id="{{ .Slug }}-demo">
 				<div class="project-head">
 					<h3>{{ .Name }}</h3>
 					<span class="project-status">{{ .Status }}</span>
 				</div>
 				<p class="project-stack">{{ .Stack }}</p>
 				<p class="project-desc">{{ .Description }}</p>
-				<p class="project-solved">{{ .Solved }}</p>
-				{{- if .URL }}
-				<a class="project-link" href="{{ .URL }}" target="_blank" rel="noopener noreferrer">{{ .Link }}</a>
-				{{- end }}
-				{{- if .DemoURL }}
-				<a class="project-link" href="{{ .DemoURL }}" target="_blank" rel="noopener noreferrer">Ver ejecución de Linkcheck en GitHub Actions</a>
-				{{- end }}
-				{{- if eq .Name "rutcl" }}
-				<details class="rut-demo" id="rutcl-demo">
-					<summary>Probar rutcl</summary>
-					<p>Usa datos de prueba. Esta demo en JavaScript reproduce la validación estricta de rutcl en tu navegador. No envía ni guarda el RUT.</p>
-					<noscript>Activa JavaScript para probar la demo.</noscript>
-					<div data-rut-controls hidden>
-						<label for="rut-input">RUT de ejemplo</label>
-						<input id="rut-input" type="text" value="12.345.678-5" autocomplete="off" spellcheck="false"
-							autocapitalize="off" aria-describedby="rut-formats">
-						<p id="rut-formats">Formatos: 12.345.678-5, 12345678-5 o 123456785.</p>
-						<div class="rut-examples">
-							<button type="button" data-example="12.345.678-5">Válido</button>
-							<button type="button" data-example="6-k">Con K</button>
-							<button type="button" data-example="12.345.678-4">DV incorrecto</button>
-							<button type="button" data-example="">Limpiar</button>
-						</div>
-						<label for="rut-visible">Cifras visibles en la máscara</label>
-						<select id="rut-visible">
-							<option value="0">Ninguna</option>
-							<option value="1">Última cifra</option>
-							<option value="2">Últimas 2</option>
-							<option value="3">Últimas 3</option>
-						</select>
-						<label><input type="checkbox" id="rut-dv"> Mostrar dígito verificador (DV)</label>
-						<output for="rut-input rut-visible rut-dv" aria-live="polite"></output>
-						<p>El módulo 11 comprueba el DV. No confirma la identidad ni que el RUT esté asignado.</p>
-					</div>
-				</details>
-				{{- else if eq .Name "docv" }}
-				<details class="docv-demo" id="docv-demo">
-					<summary>Ver la demo de docv</summary>
-					<p>Capturas de una sesión real con un paquete de ejemplo. Esta demo estática no necesita instalar docv ni acceder a tus archivos.</p>
-					<ol>
-						<li>
-							Buscar <code>demo-cli</code> en el catálogo. Como el paquete no tiene documento principal, docv abre su lista de archivos.
-							<img src="/assets/docv-demo/catalog.webp" width="900" height="450" loading="lazy"
-								alt="Catálogo de docv filtrado por demo-cli, identificado como directorio">
-						</li>
-						<li>
-							Entrar en <code>examples/</code> y abrir <code>inicio rápido.md</code>.
-							<img src="/assets/docv-demo/files.webp" width="900" height="450" loading="lazy"
-								alt="Listado de examples con el archivo inicio rápido.md y la ruta navegable del paquete">
-						</li>
-						<li>
-							Leer el Markdown sin conexión. El enlace <strong>archivos</strong> lleva de vuelta a <code>examples/</code>.
-							<img src="/assets/docv-demo/reader.webp" width="900" height="450" loading="lazy"
-								alt="Guía de inicio rápido renderizada con un bloque de código y el enlace archivos en la cabecera">
-						</li>
-					</ol>
-					<p>En Linux, puedes probar el mismo recorrido con un paquete instalado: sigue
-						<a href="https://github.com/trobukan/docv#quick-start">las instrucciones de docv</a> y abre, por ejemplo, <code>bison → examples/ → README.md</code> si tu distribución incluye esos archivos.</p>
-					<p>En tu equipo, docv sirve solo en <code>127.0.0.1</code> y restringe los archivos a <code>/usr/share/doc</code>. Si abres un paquete directamente, el acceso queda limitado a su carpeta.</p>
-				</details>
-				{{- end }}
+				<div class="project-actions">
+					<a class="project-link" href="{{ .Path }}" aria-label="Ver proyecto {{ .Name }}">Ver proyecto</a>
+					<a class="project-link" href="{{ .URL }}" aria-label="GitHub de {{ .Name }}">GitHub</a>
+				</div>
 			</article>
 			{{- end }}
 			<p class="projects-note">{{ .ProjectsNote }}</p>
