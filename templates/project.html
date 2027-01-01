@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<meta name="theme-color" content="#1a1a1a">
+	<title>{{ .Name }} · {{ .Brand }}</title>
+	<meta name="description" content="{{ .Description }}">
+	<link rel="canonical" href="{{ .SiteURL }}{{ .Path }}">
+	<link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
+	<link rel="stylesheet" href="/assets/styles.css">
+	{{- if eq .Slug "rutcl" }}
+	<script src="/assets/rutcl.js" defer></script>
+	{{- end }}
+</head>
+<body>
+	<header class="site-header">
+		<a class="brand" href="/">{{ .Brand }}</a>
+		<nav class="nav" aria-label="Navegación">
+			<a href="/#projects-title">proyectos</a>
+			<a href="/cv">cv</a>
+		</nav>
+	</header>
+	<main class="page project-page">
+		<header>
+			<div class="project-head">
+				<h1>{{ .Name }}</h1>
+				<span class="project-status">{{ .Status }}</span>
+			</div>
+			<p class="project-stack">{{ .Stack }}</p>
+			<p class="project-desc">{{ .Description }}</p>
+			<p class="project-solved">{{ .Solved }}</p>
+			<a class="project-link" href="{{ .URL }}">Ver código en GitHub</a>
+		</header>
+		<hr class="divider">
+		<section class="project-demo" aria-labelledby="demo-title">
+			<h2 class="section-title" id="demo-title">demo</h2>
+			{{- if eq .Slug "rutcl" }}
+			<div class="rut-demo" id="rutcl-demo">
+				<p>Genera un RUT de ejemplo o elige uno de los casos de prueba. El navegador valida y enmascara el valor sin enviarlo ni guardarlo.</p>
+				<noscript>Activa JavaScript para usar el generador, la validación y el enmascarado.</noscript>
+				<div data-rut-controls hidden>
+					<label for="rut-input">RUT de ejemplo</label>
+					<input id="rut-input" type="text" value="12.345.678-5" autocomplete="off" spellcheck="false"
+						autocapitalize="off" aria-describedby="rut-formats">
+					<p id="rut-formats">Formatos: 12.345.678-5, 12345678-5 o 123456785.</p>
+					<div class="rut-examples">
+						<button type="button" id="rut-generate">Generar RUT de ejemplo</button>
+						<button type="button" data-example="12.345.678-5">Válido</button>
+						<button type="button" data-example="6-k">Con K</button>
+						<button type="button" data-example="12.345.678-4">DV incorrecto</button>
+						<button type="button" data-example="">Limpiar</button>
+					</div>
+					<label for="rut-visible">Cifras visibles en la máscara</label>
+					<select id="rut-visible">
+						<option value="0">Ninguna</option>
+						<option value="1">Última cifra</option>
+						<option value="2">Últimas 2</option>
+						<option value="3">Últimas 3</option>
+					</select>
+					<label><input type="checkbox" id="rut-dv"> Mostrar dígito verificador (DV)</label>
+					<output for="rut-input rut-visible rut-dv" aria-live="polite"></output>
+				</div>
+			</div>
+			<h3>Cómo funciona</h3>
+			<p>La demo reproduce el cálculo módulo 11 de rutcl para comprobar y generar el DV. Un DV válido no confirma una identidad ni indica si el número está asignado; los ejemplos pueden coincidir con RUT reales.</p>
+			{{- else if eq .Slug "docv" }}
+			<p>Así se busca un paquete, se exploran sus carpetas y se lee un documento en docv. Las capturas son de una sesión real con un paquete de ejemplo.</p>
+			<div class="docv-walkthrough">
+				<section id="docv-catalogo">
+					<h3>1. Buscar el paquete</h3>
+					<p>Busca <code>demo-cli</code> en el catálogo. Como el paquete no tiene documento principal, docv abre su lista de archivos.</p>
+					<img src="/assets/docv-demo/catalog.webp" width="900" height="450" loading="lazy"
+						alt="Catálogo filtrado por demo-cli, identificado como directorio">
+				</section>
+				<section id="docv-carpeta">
+					<h3>2. Explorar los archivos</h3>
+					<p>Entra en <code>examples/</code> y abre <code>inicio rápido.md</code>. La ruta de arriba muestra en qué carpeta estás.</p>
+					<img src="/assets/docv-demo/files.webp" width="900" height="450" loading="lazy"
+						alt="Listado de examples con inicio rápido.md y la ruta navegable">
+				</section>
+				<section id="docv-documento">
+					<h3>3. Leer sin conexión</h3>
+					<p>Docv renderiza el Markdown en el navegador. En la aplicación, el enlace <strong>archivos</strong> vuelve a la carpeta del documento.</p>
+					<img src="/assets/docv-demo/reader.webp" width="900" height="450" loading="lazy"
+						alt="Guía de inicio rápido renderizada, con el comando demo-cli --input muestra.txt y el enlace archivos">
+				</section>
+			</div>
+			<h3>Cómo funciona</h3>
+			<p>Docv sirve en <code>127.0.0.1</code> y limita el acceso a <code>/usr/share/doc</code>, o a la carpeta del paquete si lo abres directamente.
+				Para probarlo en Linux, sigue <a href="https://github.com/trobukan/docv#quick-start">las instrucciones de instalación</a> y abre, por ejemplo, <code>bison → examples/ → README.md</code> si tu distribución incluye esos archivos.</p>
+			{{- else if eq .Slug "loglens" }}
+			<p>¿Qué rutas devuelven más errores? La muestra tiene 100 solicitudes válidas y una línea JSON dañada, que puedes ver abajo.</p>
+			<pre><code>{"path":"/orders","status":500}
+{"path":"/orders","status":404}
+{"path":"/broken","status":</code></pre>
+			<details>
+				<summary>Ver el informe de Loglens</summary>
+				<pre><code>Solicitudes válidas: 100
+Líneas inválidas: 1
+
+Estados HTTP:
+200: 72
+404: 12
+500: 16
+
+Rutas con más errores (4xx y 5xx):
+"/orders": 7
+"/login": 6
+"/users": 5
+"/search": 4
+"/products": 3</code></pre>
+			</details>
+			<h3>Cómo funciona</h3>
+			<p>Loglens procesa una línea a la vez y cuenta las inválidas sin interrumpir el análisis. La memoria depende sobre todo de cuántas rutas distintas tienen errores. El informe requiere registros JSONL con <code>path</code> y <code>status</code>.</p>
+			<p>Para reproducirlo, ejecuta desde el repositorio:</p>
+			<pre><code>go run . &lt; testdata/access.jsonl</code></pre>
+			{{- else if eq .Slug "linkcheck" }}
+			<p>La prueba del proyecto comprueba cuatro URL en un servidor local: una válida, una rota, una redirección y una que tarda más que el límite.</p>
+			<details>
+				<summary>Ver el informe de Linkcheck</summary>
+				<pre><code>200             /ok
+404             /missing
+200             /redirect
+tiempo agotado  /slow
+Total: 4 · Correctos: 2 · Fallidos: 2</code></pre>
+			</details>
+			<h3>Cómo funciona</h3>
+			<p>Linkcheck limita las peticiones simultáneas y presenta los resultados en el orden de entrada. El código HTTP mostrado es el final: en la demo, <code>/redirect</code> redirige a <code>/ok</code>.</p>
+			<p>Reproduce la prueba en el repositorio o <a href="{{ .DemoURL }}">consulta una ejecución real del monitor del portafolio en GitHub Actions</a>.</p>
+			<pre><code>go test -v -run '^TestDemo$' .</code></pre>
+			{{- end }}
+		</section>
+		<hr class="divider">
+		<footer class="site-footer">
+			<a href="/#projects-title">← Volver a proyectos</a>
+		</footer>
+	</main>
+</body>
+</html>

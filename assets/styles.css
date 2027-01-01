@@ -573,37 +573,52 @@ body.is-dragging {
 	text-decoration: underline;
 }
 
-:is(.rut-demo, .docv-demo) {
-	margin-top: 16px;
+.project-actions {
+	display: flex;
+	gap: 8px 20px;
+	flex-wrap: wrap;
+}
+
+.project-page h1 {
+	margin: 0;
+	font-size: clamp(36px, 8vw, 60px);
+	line-height: 1.1;
+}
+
+.project-demo {
 	font-size: 14px;
 	line-height: 1.6;
 	color: var(--body);
-	scroll-margin-top: 20px;
+	overflow-wrap: anywhere;
 }
 
-.rut-demo { max-width: 560px; }
+.project-demo h3 { color: var(--text); }
 
-:is(.rut-demo, .docv-demo) summary {
-	cursor: pointer;
+.project-demo a, .project-demo summary {
 	color: var(--accent);
+}
+
+.project-demo summary {
+	cursor: pointer;
 	font-weight: 600;
 }
 
-:is(.rut-demo, .docv-demo) p {
-	margin: 10px 0;
+.project-demo pre {
+	padding: 12px;
+	background: var(--panel);
+	white-space: pre-wrap;
+	overflow-wrap: anywhere;
 }
 
-.docv-demo { max-width: 700px; }
-.docv-demo ol { padding-inline-start: 1.5em; }
-.docv-demo li + li { margin-top: 16px; }
-.docv-demo img {
+.docv-walkthrough section + section { margin-top: 24px; }
+.docv-walkthrough img {
 	display: block;
 	width: 100%;
 	height: auto;
-	margin-top: 8px;
 	border: 1px solid var(--faint);
 }
-.docv-demo a { color: var(--accent); }
+
+.rut-demo { max-width: 560px; }
 
 .rut-demo label {
 	display: block;
