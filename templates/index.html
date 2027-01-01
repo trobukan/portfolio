@@ -124,6 +124,9 @@
 				{{- if .URL }}
 				<a class="project-link" href="{{ .URL }}" target="_blank" rel="noopener noreferrer">{{ .Link }}</a>
 				{{- end }}
+				{{- if .DemoURL }}
+				<a class="project-link" href="{{ .DemoURL }}" target="_blank" rel="noopener noreferrer">Ver ejecución de Linkcheck en GitHub Actions</a>
+				{{- end }}
 				{{- if eq .Name "rutcl" }}
 				<details class="rut-demo" id="rutcl-demo">
 					<summary>Probar rutcl</summary>
