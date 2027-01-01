@@ -87,9 +87,15 @@
 						alt="Guía de inicio rápido renderizada, con el comando demo-cli --input muestra.txt y el enlace archivos">
 				</section>
 			</div>
+			<h3>Reproducir en Linux</h3>
+			<ol>
+				<li>Sigue las <a href="https://github.com/trobukan/docv#quick-start">instrucciones de instalación</a> y ejecuta <code>./docv</code> para abrir el catálogo.</li>
+				<li>Busca <code>btop</code> o el nombre de otro paquete que tengas en <code>/usr/share/doc</code> y abre el resultado.</li>
+				<li>Si se abre un documento, entra en <strong>archivos</strong>. Desde la lista, abre un <code>README.md</code> o una licencia y comprueba que el documento se lee sin conexión a Internet.</li>
+			</ol>
 			<h3>Cómo funciona</h3>
-			<p>Docv sirve en <code>127.0.0.1</code> y limita el acceso a <code>/usr/share/doc</code>, o a la carpeta del paquete si lo abres directamente.
-				Para probarlo en Linux, sigue <a href="https://github.com/trobukan/docv#quick-start">las instrucciones de instalación</a> y abre, por ejemplo, <code>bison → examples/ → README.md</code> si tu distribución incluye esos archivos.</p>
+			<p>Docv escucha en <code>127.0.0.1</code> para que solo se pueda acceder al servidor desde el mismo equipo y restringe la lectura a <code>/usr/share/doc</code> (o a la carpeta del paquete al abrirlo directamente).
+				El catálogo solo muestra la documentación instalada allí, así que los paquetes y archivos disponibles dependen de tu distribución.</p>
 			{{- else if eq .Slug "loglens" }}
 			<p>¿Qué rutas devuelven más errores? La muestra tiene 100 solicitudes válidas y una línea JSON dañada, que puedes ver abajo.</p>
 			<pre><code>{"path":"/orders","status":500}
