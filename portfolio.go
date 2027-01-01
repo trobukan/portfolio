@@ -8,6 +8,7 @@ type Project struct {
 	Solved      string
 	URL         string
 	Link        string
+	DemoURL     string
 }
 
 type Fact struct {
@@ -179,9 +180,10 @@ func portfolioData() Portfolio {
 				Description: "Verificador de enlaces rotos para proyectos de software.",
 				Stack:       "Go · net/http · concurrencia",
 				Status:      "publicado",
-				Solved:      "Verifica en paralelo los enlaces a proyectos de este portafolio y devuelve un código de error si alguno falla.",
+				Solved:      "Comprueba en paralelo los enlaces de este portafolio. El límite de peticiones simultáneas evita saturar un sitio sin obligar a revisar los enlaces de a uno.",
 				URL:         "https://github.com/trobukan/linkcheck",
 				Link:        "github.com/trobukan/linkcheck",
+				DemoURL:     "https://github.com/trobukan/portfolio/actions/runs/53159496462",
 			},
 		},
 		ProjectsNote: "// más código en github.com/trobukan",
