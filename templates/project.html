@@ -9,6 +9,7 @@
 	<link rel="canonical" href="{{ .SiteURL }}{{ .Path }}">
 	<link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
 	<link rel="stylesheet" href="/assets/styles.css">
+	<script src="/assets/app.js" defer></script>
 	{{- if eq .Slug "rutcl" }}
 	<script src="/assets/rutcl.js" defer></script>
 	{{- end }}
@@ -17,7 +18,7 @@
 	<header class="site-header">
 		<a class="brand" href="/">{{ .Brand }}</a>
 		<nav class="nav" aria-label="Navegación">
-			<a href="/#projects-title">proyectos</a>
+			<a href="/#proyectos">proyectos</a>
 			<a href="/cv">cv</a>
 		</nav>
 	</header>
@@ -133,7 +134,7 @@ Total: 4 · Correctos: 2 · Fallidos: 2</code></pre>
 		</section>
 		<hr class="divider">
 		<footer class="site-footer">
-			<a href="/#projects-title">← Volver a proyectos</a>
+			<a href="/#proyectos">← Volver a proyectos</a>
 		</footer>
 	</main>
 </body>

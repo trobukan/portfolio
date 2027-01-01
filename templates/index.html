@@ -38,6 +38,7 @@
 				aria-controls="terminal" title="Abrir terminal (Ctrl + `)">&gt;_</button>
 			<nav class="nav" aria-label="Navegación">
 				<a href="#sobre">sobre</a>
+				<a href="#proyectos">proyectos</a>
 				<a href="/cv">cv</a>
 				<a href="#contacto">contacto</a>
 			</nav>
@@ -109,8 +110,8 @@
 
 		<hr class="divider">
 
-		<section class="projects" aria-labelledby="projects-title">
-			<h2 class="section-title" id="projects-title">proyectos</h2>
+		<section class="projects" id="proyectos" aria-labelledby="projects-title" tabindex="-1">
+			<h2 class="section-title" id="projects-title" tabindex="-1">proyectos</h2>
 			{{- range .Projects }}
 			<article class="project" id="{{ .Slug }}-demo">
 				<div class="project-head">

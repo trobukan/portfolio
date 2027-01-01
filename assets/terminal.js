@@ -41,7 +41,7 @@
 	const TARGETS = {
 		about: '#sobre',
 		skills: '.skills',
-		projects: '.projects',
+		projects: '#proyectos',
 		contact: '#contacto',
 	};
 
@@ -91,6 +91,7 @@
 		const target = document.querySelector(TARGETS[command]);
 		closeTerminal();
 		if (!target) return;
+		if (command === 'projects') target.focus({ preventScroll: true });
 		const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 		target.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' });
 	};
