@@ -2,6 +2,27 @@
 (() => {
 	'use strict';
 
+	// Al cargar otra página, el navegador puede marcar el destino como
+	// :focus-visible aunque la navegación se haya iniciado con ratón o toque.
+	const projectsPointerKey = 'portfolio:projects-pointer-entry';
+	try {
+		const pointerArrival = sessionStorage.getItem(projectsPointerKey);
+		sessionStorage.removeItem(projectsPointerKey);
+		const projects = document.getElementById('proyectos');
+		if (pointerArrival && projects && location.hash === '#proyectos') {
+			projects.setAttribute('data-pointer-arrival', '');
+			projects.addEventListener('blur', () => projects.removeAttribute('data-pointer-arrival'), { once: true });
+		}
+	} catch { /* Se conserva el foco nativo si el almacenamiento no está disponible. */ }
+
+	for (const link of document.querySelectorAll('a[href="/#proyectos"]')) {
+		link.addEventListener('click', event => {
+			if (!event.detail || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+			try { sessionStorage.setItem(projectsPointerKey, '1'); }
+			catch { /* El enlace funciona sin almacenamiento. */ }
+		});
+	}
+
 	// Copiar email y botón de imprimir CV
 	const copyText = async (text) => {
 		if (navigator.clipboard && window.isSecureContext) {

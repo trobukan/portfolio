@@ -112,6 +112,21 @@ a {
 	color: var(--accent);
 }
 
+.nav a:focus-visible,
+#proyectos:not([data-pointer-arrival]):focus-visible > .section-title,
+#projects-title:focus-visible {
+	outline: 2px solid var(--accent);
+	outline-offset: 4px;
+}
+
+#proyectos[data-pointer-arrival]:focus {
+	outline: none;
+}
+
+#proyectos, #projects-title {
+	scroll-margin-top: 16px;
+}
+
 /* Column */
 
 .page {
